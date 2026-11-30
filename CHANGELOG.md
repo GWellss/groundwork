@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `theme/preview.html`, a single demo page that reads only `tokens.css` (relative link). It has a sticky left navigation (Foundations, then Components in the groups Actions, Inputs, Navigation, Feedback, Overlays, Display) and shows the 24 components with their variants, sizes and states side by side. States are forced with `data-demo-state`, and overlays are shown open, in place. A light/dark switch appears when `tokens.css` holds the `[data-theme="dark"]` block, a banner appears when `tokens.css` is missing, and each component links to its spec.
+- The theme script copies `preview.html` next to `tokens.css` on every run (same folder as `--out` or `--css`). `examples/default/` and `examples/default-dark/` contain a copy.
+
+### Notes
+
+- The page embeds demo CSS, presented as a preview. It is not production code: the kit still provides no component code, which the agent writes from the specs.
+
 ## [0.1.0] - 2026-11-09
 
 First public version.

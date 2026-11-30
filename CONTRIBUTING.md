@@ -31,7 +31,7 @@ python3 theme/theme.py --out examples/default/DESIGN.md
 python3 theme/theme.py --dark --dark-brand accept --out examples/default-dark/DESIGN.md
 ```
 
-The first command writes `DESIGN.md` and the `tokens.css` next to it. The second also writes `DESIGN.dark.md`, and its `tokens.css` holds a light block and a `[data-theme="dark"]` block. Run `python3 theme/theme.py --help` to list the options. Commit the regenerated files with the change that caused them. The CI checks that the examples are up to date.
+The first command writes `DESIGN.md` and the `tokens.css` and `preview.html` next to it (`preview.html` is a copy of `theme/preview.html`). The second also writes `DESIGN.dark.md`, and its `tokens.css` holds a light block and a `[data-theme="dark"]` block. Run `python3 theme/theme.py --help` to list the options. Commit the regenerated files with the change that caused them. The CI checks that the examples are up to date.
 
 ## Checks to run
 

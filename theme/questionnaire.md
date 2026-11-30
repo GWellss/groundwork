@@ -14,8 +14,7 @@ Before asking anything, find out which tools you have. Pick the highest level th
 
 ### Level 1: terminal
 
-- You do: ask the questions, run `python3 theme/theme.py` with one option per answer (for example `python3 theme/theme.py --name Acme --brand "#7C3AED" --corners pill --out DESIGN.md`; run it with `--help` to list the options), read the contrast report, run the lint, and fix what they report. The script also writes `tokens.css` next to DESIGN.md; `--css <path>` chooses another path.
-- You delegate: the color math and the contrast checks, to the script. Do not compute colors by hand.
+- You do: ask the questions, run `python3 theme/theme.py` with one option per answer (for example `python3 theme/theme.py --name Acme --brand "#7C3AED" --corners pill --out DESIGN.md`; run it with `--help` to list the options), read the contrast report, run the lint, and fix what they report. The script also writes `tokens.css` next to DESIGN.md; `--css <path>` chooses another path.- You delegate: the color math and the contrast checks, to the script. Do not compute colors by hand.
 - Dark mode: only if the user answered yes to `dark`, add `--dark`, `--dark-tint slightly-tinted|neutral` (answer to `dark-tint`), and `--dark-out <path>` to choose the path of `DESIGN.dark.md`. Follow "Dark mode" below for `--dark-brand`.
 - Script exit codes: `0` all pairs pass; `1` at least one pair fails; `2` a color is unusable and the script proposes an alternative (follow "When a color cannot reach AA"; in dark mode, follow "Dark mode").
 - Done when: exit code `0`, and the lint reports 0 errors and 0 `contrast-ratio` warnings (see the Output procedure).
@@ -324,7 +323,7 @@ The `## Icons` section may sit anywhere; place it right after Shapes.
    - Level 2: read the script contrast report. The lint is not available.
    - Level 3: give the user the list of pairs to check with an online contrast checker (see Level 3).
 5. Fix every error and every failed pair, then validate again. Repeat until the criterion is met: Level 1, 0 lint errors and 0 `contrast-ratio` warnings; Level 2, script exit code `0`; Level 3, no iteration possible, deliver and state that the check is left to the user. `orphaned-tokens` warnings on unused palette steps are tolerated; any other warning must be fixed. Fixes follow the contrast rule of `docs/conventions.md`. After 5 runs without success, stop and give the user the remaining findings as they are.
-6. Reply to the user with a short summary of the choices, as in the template below. Mention any deviation from the defaults and any color you adjusted.
+6. Reply to the user with a short summary of the choices, as in the template below. Mention any deviation from the defaults and any color you adjusted. At Levels 1 and 2, the script has copied `preview.html` next to `tokens.css`: tell the user they can open it to see the theme and the components, and remind them that it is a preview with demo CSS, not component code.
 7. Button color different from the entered color: when the `default` step of the brand, danger, success or warning scale is not the exact entered color, tell the user in plain words, with both hex codes. For example (illustrative values): "Your blue #3B82F6 stays in the palette, but buttons use the darker #2563EB so that white text stays readable." At Levels 1 and 2, the script prints a `Warning:` line for this case; relay it, never drop it. At Level 3, compare the entered hex with the `default` step of the chosen range.
 
 Summary template:

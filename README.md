@@ -46,7 +46,7 @@ The agent then:
 2. Generates the theme and checks the color contrast.
 3. Writes the component code in your stack, reading every value from `tokens.css`.
 
-You get a `DESIGN.md` theme, a `tokens.css` file (plus `DESIGN.dark.md` if you asked for dark mode), and the component code. The steps are detailed in "How an agent uses the kit" below.
+You get a `DESIGN.md` theme, a `tokens.css` file, a `preview.html` page to look at the theme (see "Preview page" below), `DESIGN.dark.md` if you asked for dark mode, and the component code. The steps are detailed in "How an agent uses the kit" below.
 
 What the agent can do depends on its tools. With a terminal it runs the theme script and the lint; with code execution only, it runs the script without the lint; with no tools, it copies precomputed colors from [theme/palettes.md](theme/palettes.md) and you check the contrast yourself. See the three levels in [theme/questionnaire.md](theme/questionnaire.md).
 
@@ -67,7 +67,19 @@ mkdir -p my-theme
 python3 theme/theme.py --name Acme --brand "#7C3AED" --corners rounded --dark --dark-brand accept --out my-theme/DESIGN.md
 ```
 
-The script does not create the output folder, hence the `mkdir`. It prints the contrast report, and writes `my-theme/DESIGN.md`, `my-theme/tokens.css` and, because of `--dark`, `my-theme/DESIGN.dark.md`. `--dark-brand accept` accepts the nearest palette step if your brand color is too dark for a dark background (usual brand colors are); use `keep` to refuse it and have the failing pairs reported. Writing the component code is up to you, from the specs in `components/`.
+The script does not create the output folder, hence the `mkdir`. It prints the contrast report, and writes `my-theme/DESIGN.md`, `my-theme/tokens.css`, `my-theme/preview.html` and, because of `--dark`, `my-theme/DESIGN.dark.md`. `--dark-brand accept` accepts the nearest palette step if your brand color is too dark for a dark background (usual brand colors are); use `keep` to refuse it and have the failing pairs reported. Writing the component code is up to you, from the specs in `components/`.
+
+### Preview page
+
+Each time it runs, the theme script copies `theme/preview.html` next to `tokens.css` (same folder as `--out` or `--css`). Open `preview.html` from that folder by double-clicking it, or with a `file://` address: no server is needed. The page reads only `tokens.css` (relative link) and shows your theme at a glance:
+
+- the foundations (colors, typography, spacing, radius, elevation);
+- the 24 components with their variants, sizes and states side by side (hover, pressed and focus are forced for display with `data-demo-state`; overlays are shown open, in place);
+- a light/dark switch, if `tokens.css` holds the `[data-theme="dark"]` block;
+- a link to the spec of each component;
+- a banner if `tokens.css` is missing.
+
+The CSS embedded in the page is demo CSS, written only to display the tokens. It is a preview, not production code: the kit still provides no component code, which the agent writes from the specs in `components/`. Examples are in `examples/default/preview.html` and `examples/default-dark/preview.html`.
 
 The options that apply the questionnaire choices are described in [theme/questionnaire.md](theme/questionnaire.md). To regenerate the examples of this repository, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -77,18 +89,18 @@ The options that apply the questionnaire choices are described in [theme/questio
 2. Write the theme as a DESIGN.md file.
 3. Run the DESIGN.md lint and fix any error.
 4. Read the component specs and `docs/implementation.md`. Each configuration of a spec has a status (`allowed`, `forbidden`, `avoid`, `out-of-scope`), defined in `docs/conventions.md`; the agent handles it as `docs/implementation.md` states.
-5. Generate the component code in the stack chosen by the user, reading every value from `tokens.css`. The theme script writes `tokens.css` next to DESIGN.md in step 2; without the script (Level 3 of the questionnaire), the agent copies it from DESIGN.md. The script's `--css <path>` option chooses another path for `tokens.css` (see `theme/questionnaire.md`).
+5. Generate the component code in the stack chosen by the user, reading every value from `tokens.css`. The theme script writes `tokens.css` next to DESIGN.md in step 2; without the script (Level 3 of the questionnaire), the agent copies it from DESIGN.md. The script's `--css <path>` option chooses another path for `tokens.css` (see `theme/questionnaire.md`). The script also copies `preview.html` next to `tokens.css`; the user can open it to see the theme (demo CSS, not to be reused as component code).
 
 ## Structure
 
 ```
-theme/        questionnaire, theme script (DESIGN.md and tokens.css), palettes
+theme/        questionnaire, theme script (DESIGN.md and tokens.css, plus a copy of the preview page), palettes, preview.html (demo page)
 components/   one spec per component (24): button, chip, tooltip, divider, link, badge, avatar, progress, text-field, search-field, checkbox, radio, switch, slider, segmented-control, tabs, accordion, menu, select, popover, dialog, alert, toast, card
 docs/         glossary, conventions, implementation
 docs/rationale/  explanations of the decisions, for human contributors; not needed by agents
 examples/     generated example themes
-  default/        light theme: DESIGN.md, tokens.css
-  default-dark/   light and dark theme: DESIGN.md, DESIGN.dark.md, tokens.css
+  default/        light theme: DESIGN.md, tokens.css, preview.html
+  default-dark/   light and dark theme: DESIGN.md, DESIGN.dark.md, tokens.css, preview.html
 ```
 
 Other files at the root: [LICENSE](LICENSE), [CREDITS.md](CREDITS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md). Continuous integration is in `.github/`: it runs the script self-test and checks that the examples are up to date (both blocking), and runs the DESIGN.md lint (not blocking).
@@ -98,13 +110,13 @@ Other files at the root: [LICENSE](LICENSE), [CREDITS.md](CREDITS.md), [CONTRIBU
 | Ready (0.1.0) | Planned |
 |---|---|
 | 24 component specs | Other technologies than the web |
-| Questionnaire and theme script (DESIGN.md, `tokens.css`) | Target technologies asked in the questionnaire |
+| Questionnaire and theme script (DESIGN.md, `tokens.css`, `preview.html`) | Target technologies asked in the questionnaire |
 | Optional dark mode | Multi-format output (iOS, Android) |
 | Example themes, CI | A web interface to set the theme |
 
 ## Scope
 
-For now, the kit targets the web only. The theme script produces `tokens.css` (CSS custom properties), and the agent writes component code that reads those variables. Other technologies are not yet supported by the script; opening the kit to them is a planned evolution (see Roadmap).
+For now, the kit targets the web only. The theme script produces `tokens.css` (CSS custom properties), and the agent writes component code that reads those variables. The kit never ships production HTML or CSS for the components; the only HTML and CSS it provides is the demo `preview.html` (see "Preview page"), a consultation aid whose CSS is not meant to be reused. Other technologies are not yet supported by the script; opening the kit to them is a planned evolution (see Roadmap).
 
 ## Roadmap
 
