@@ -2,6 +2,14 @@
    Names: --color-<token>, --spacing-<token>, --rounded-<token>, --typography-<token>-<property>, --elevation-level-<0-5>.
    All values are resolved (no nested references): semantic colors hold the hex of the step they point to.
    Dark mode: the [data-theme="dark"] block overrides the colors and removes the shadows. */
+@font-face {
+  font-family: "Allo";
+  src: url("fonts/allo/AlloVariableFriendly.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --color-blue-50: #F0F5FF;
@@ -128,22 +136,22 @@
   --rounded-control: 4px;
   --rounded-overlay: 4px;
   --rounded-avatar: 9999px;
-  --typography-label-sm-font-family: system-ui, sans-serif;
+  --typography-label-sm-font-family: "Allo", system-ui, sans-serif;
   --typography-label-sm-font-size: 12px;
   --typography-label-sm-font-weight: 500;
   --typography-label-sm-line-height: 15px;
   --typography-label-sm-letter-spacing: 0px;
-  --typography-label-md-font-family: system-ui, sans-serif;
+  --typography-label-md-font-family: "Allo", system-ui, sans-serif;
   --typography-label-md-font-size: 14px;
   --typography-label-md-font-weight: 500;
   --typography-label-md-line-height: 18px;
   --typography-label-md-letter-spacing: 0px;
-  --typography-label-lg-font-family: system-ui, sans-serif;
+  --typography-label-lg-font-family: "Allo", system-ui, sans-serif;
   --typography-label-lg-font-size: 16px;
   --typography-label-lg-font-weight: 500;
   --typography-label-lg-line-height: 20px;
   --typography-label-lg-letter-spacing: 0px;
-  --typography-label-xl-font-family: system-ui, sans-serif;
+  --typography-label-xl-font-family: "Allo", system-ui, sans-serif;
   --typography-label-xl-font-size: 18px;
   --typography-label-xl-font-weight: 500;
   --typography-label-xl-line-height: 23px;

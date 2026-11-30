@@ -102,25 +102,25 @@ colors:
   scrim: "{colors.neutral-900}"
 typography:
   label-sm:
-    fontFamily: "system-ui"
+    fontFamily: "Allo"
     fontSize: 12px
     fontWeight: 500
     lineHeight: 15px
     letterSpacing: 0px
   label-md:
-    fontFamily: "system-ui"
+    fontFamily: "Allo"
     fontSize: 14px
     fontWeight: 500
     lineHeight: 18px
     letterSpacing: 0px
   label-lg:
-    fontFamily: "system-ui"
+    fontFamily: "Allo"
     fontSize: 16px
     fontWeight: 500
     lineHeight: 20px
     letterSpacing: 0px
   label-xl:
-    fontFamily: "system-ui"
+    fontFamily: "Allo"
     fontSize: 18px
     fontWeight: 500
     lineHeight: 23px

@@ -96,25 +96,25 @@ colors:
   link-visited: "{colors.blue-700}"
 typography:
   label-sm:
-    fontFamily: "system-ui"
+    fontFamily: "Allo"
     fontSize: 12px
     fontWeight: 500
     lineHeight: 15px
     letterSpacing: 0px
   label-md:
-    fontFamily: "system-ui"
+    fontFamily: "Allo"
     fontSize: 14px
     fontWeight: 500
     lineHeight: 18px
     letterSpacing: 0px
   label-lg:
-    fontFamily: "system-ui"
+    fontFamily: "Allo"
     fontSize: 16px
     fontWeight: 500
     lineHeight: 20px
     letterSpacing: 0px
   label-xl:
-    fontFamily: "system-ui"
+    fontFamily: "Allo"
     fontSize: 18px
     fontWeight: 500
     lineHeight: 23px
@@ -454,7 +454,7 @@ components:
 
 ## Overview
 
-Design System is a design system theme for buttons, chips, tooltips, dividers, links, badges, avatars, progress indicators, text fields, search fields, checkboxes, radio buttons, switches, sliders, segmented controls, tabs, accordions, menus, selects, popovers, dialogs, alerts, toasts, cards and the components built on them. It uses a blue brand color (#2563EB), a red danger color (#DC2626), a green success color (#15803D), a orange warning color (#B45309), neutral grays, the system-ui font, soft corners and default density. Every value lives in this file; component specs only reference tokens.
+Design System is a design system theme for buttons, chips, tooltips, dividers, links, badges, avatars, progress indicators, text fields, search fields, checkboxes, radio buttons, switches, sliders, segmented controls, tabs, accordions, menus, selects, popovers, dialogs, alerts, toasts, cards and the components built on them. It uses a blue brand color (#2563EB), a red danger color (#DC2626), a green success color (#15803D), a orange warning color (#B45309), neutral grays, the Allo font, soft corners and default density. Every value lives in this file; component specs only reference tokens.
 
 ## Colors
 
@@ -462,7 +462,7 @@ The theme has five primitive scales: `blue-50` to `blue-900` for the brand, `red
 
 ## Typography
 
-The interface font is system-ui. Four label sizes serve the button sizes: sm 12px, md 14px, lg 16px, xl 18px. Weight is 500 and line height is 1.25 times the font size.
+The interface font is Allo. Four label sizes serve the button sizes: sm 12px, md 14px, lg 16px, xl 18px. Weight is 500 and line height is 1.25 times the font size.
 
 ## Layout
 

@@ -18,8 +18,8 @@ jobs:
         run: python3 theme/theme.py --selftest
       - name: Regenerate examples
         run: |
-          python3 theme/theme.py --out examples/default/DESIGN.md
-          python3 theme/theme.py --dark --dark-brand accept --out examples/default-dark/DESIGN.md
+          python3 theme/theme.py --font Allo --out examples/default/DESIGN.md
+          python3 theme/theme.py --font Allo --dark --dark-brand accept --out examples/default-dark/DESIGN.md
       - name: Examples must be up to date
         run: git diff --exit-code
 

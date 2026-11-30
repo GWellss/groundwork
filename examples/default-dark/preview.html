@@ -24,7 +24,8 @@
 
 /* ---------- page shell ---------- */
 *{box-sizing:border-box}
-body{margin:0;background:var(--color-surface);color:var(--color-on-surface)}
+body{margin:0;font-family:var(--typography-label-md-font-family);background:var(--color-surface);color:var(--color-on-surface)}
+button,input,textarea,select{font-family:inherit}
 .gw-nav{--gw-accent:var(--color-primary);position:fixed;inset:0 auto 0 0;width:calc(var(--spacing-control-xl) * 5);overflow-y:auto;padding:var(--spacing-2xl) var(--spacing-lg);background:var(--color-surface-level-1, var(--color-surface));border-inline-end:var(--spacing-border-width) solid var(--color-neutral-subtle-hover)}
 .gw-nav ul{list-style:none;margin:0 0 var(--spacing-lg);padding:0}
 .gw-nav a{display:block;padding:var(--spacing-xs) var(--spacing-md);border-inline-start:var(--spacing-focus-ring-width) solid transparent;color:var(--color-on-surface);text-decoration:none;border-radius:0}
