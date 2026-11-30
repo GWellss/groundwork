@@ -29,6 +29,7 @@ import json
 import math
 import os
 import re
+import shutil
 import sys
 
 __version__ = "0.1.0"
@@ -776,6 +777,9 @@ def palettes_md():
 
 # ---------- entry point ----------
 
+PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "preview.html")
+
+
 def selftest():
     assert abs(contrast(WHITE, "#000000") - 21) < 1e-9
     for hx in ("#2563EB", "#DC2626", "#16A34A"):
@@ -879,6 +883,10 @@ def selftest():
         assert css.count("{") == 2 and "  color-scheme: light;" in css and "  color-scheme: dark;" in css and '[data-theme="dark"] {' in css
         assert css.split('[data-theme="dark"]')[1].count("--elevation-level-") == 6 and "--elevation-level-5: none;" in css
         assert "var(" not in css and tokens_css(a, colors) == tokens_css(a, colors, None) and "color-scheme" not in tokens_css(a, colors)
+    page = open(PREVIEW, encoding="utf-8").read()  # the preview page: linked to tokens.css, every variable it reads exists
+    assert 'href="tokens.css"' in page and not page.rstrip().endswith(("</content>", "</invoke>")) and page.rstrip().endswith("</html>")
+    missing = sorted({v for v in re.findall(r"var\((--(?:color|spacing|rounded|typography|elevation)-[a-z0-9-]+)(?=[,)])", page) if v + ":" not in css})
+    assert not missing, "preview.html reads variables absent from tokens.css: %s" % missing
     kept = parser().parse_args(["--dark", "--brand", "#93C5FD"])  # a light brand reaches 4.5:1 on level-5: kept without a question
     kc, ki = derive(kept)
     assert derive_dark(kept, kc, ki)[1]["note"] == ""
@@ -961,6 +969,9 @@ def main(argv=None):
             with open(css, "w", encoding="utf-8") as f:
                 f.write(tokens_css(a, colors, dark))
             print("Wrote " + css)
+            pv = os.path.join(os.path.dirname(css), "preview.html")  # the demo page reads tokens.css next to it
+            shutil.copyfile(PREVIEW, pv)
+            print("Wrote " + pv)
         for w in color_warnings(a, colors, info):
             print(w)
     if out == "-":

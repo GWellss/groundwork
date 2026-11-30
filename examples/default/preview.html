@@ -1,0 +1,526 @@
+<!doctype html>
+<!--
+  Groundwork preview. Copied next to tokens.css by theme/theme.py on every generation.
+  Open this file in a browser (file:// works, no server, no dependency).
+
+  The CSS below is DEMO CSS: it exists only to display the theme. It reads the variables of
+  tokens.css and nothing else. It is not production code: write component code from components/*.md.
+
+  Adding a component chapter: push one object in CHAPTERS (id, title, group, sub, intro, render).
+  render() returns the h3 sections built with section(title, html), demo(html), cell(caption, html), matrix(cols, rows).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groundwork preview</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* ---------- typography classes (label tokens are the only type tokens) ---------- */
+.t-sm{font-family:var(--typography-label-sm-font-family);font-size:var(--typography-label-sm-font-size);font-weight:var(--typography-label-sm-font-weight);line-height:var(--typography-label-sm-line-height);letter-spacing:var(--typography-label-sm-letter-spacing)}
+.t-md{font-family:var(--typography-label-md-font-family);font-size:var(--typography-label-md-font-size);font-weight:var(--typography-label-md-font-weight);line-height:var(--typography-label-md-line-height);letter-spacing:var(--typography-label-md-letter-spacing)}
+.t-lg{font-family:var(--typography-label-lg-font-family);font-size:var(--typography-label-lg-font-size);font-weight:var(--typography-label-lg-font-weight);line-height:var(--typography-label-lg-line-height);letter-spacing:var(--typography-label-lg-letter-spacing)}
+.t-xl{font-family:var(--typography-label-xl-font-family);font-size:var(--typography-label-xl-font-size);font-weight:var(--typography-label-xl-font-weight);line-height:var(--typography-label-xl-line-height);letter-spacing:var(--typography-label-xl-letter-spacing)}
+
+/* ---------- page shell ---------- */
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-surface);color:var(--color-on-surface)}
+.gw-nav{--gw-accent:var(--color-primary);position:fixed;inset:0 auto 0 0;width:calc(var(--spacing-control-xl) * 5);overflow-y:auto;padding:var(--spacing-2xl) var(--spacing-lg);background:var(--color-surface-level-1, var(--color-surface));border-inline-end:var(--spacing-border-width) solid var(--color-neutral-subtle-hover)}
+.gw-nav ul{list-style:none;margin:0 0 var(--spacing-lg);padding:0}
+.gw-nav a{display:block;padding:var(--spacing-xs) var(--spacing-md);border-inline-start:var(--spacing-focus-ring-width) solid transparent;color:var(--color-on-surface);text-decoration:none;border-radius:var(--rounded-overlay)}
+.gw-nav a:hover{background:var(--color-neutral-subtle-hover)}
+.gw-nav a[aria-current]{color:var(--gw-accent);border-inline-start-color:var(--gw-accent);background:var(--color-primary-container)}
+.gw-nav-brand{margin:0 0 var(--spacing-lg);color:var(--color-on-surface)}
+.gw-nav-group{margin:var(--spacing-lg) 0 var(--spacing-xs) 0;color:var(--color-on-surface)}
+.gw-nav-sub{margin:var(--spacing-md) 0 var(--spacing-xs) var(--spacing-md);color:var(--color-on-surface-muted)}
+.gw-nav button{font:inherit;padding:var(--spacing-sm) var(--spacing-md);border:var(--spacing-border-width) solid var(--color-outline);border-radius:var(--rounded-control);background:transparent;color:var(--color-on-surface);cursor:pointer}
+.gw-nav button:focus-visible,.gw-nav a:focus-visible{outline:var(--spacing-focus-ring-width) solid var(--color-focus-ring);outline-offset:var(--spacing-focus-ring-offset)}
+main{margin-inline-start:calc(var(--spacing-control-xl) * 5);padding:var(--spacing-2xl) calc(var(--spacing-2xl) * 2) calc(var(--spacing-control-xl) * 2);max-width:calc(var(--spacing-control-xl) * 20)}
+.gw-banner,.gw-missing{margin:0 0 var(--spacing-2xl);padding:var(--spacing-md) var(--spacing-lg);border-radius:var(--rounded-overlay)}
+.gw-banner{background:var(--color-primary-container);color:var(--color-on-primary-container)}
+.gw-missing{border:2px solid currentColor}
+.gw-banner a,.gw-spec a{color:inherit}
+h1,h2,h3{margin:0;color:var(--color-on-surface)}
+h2{margin-top:calc(var(--spacing-2xl) * 2);padding-top:var(--spacing-lg);border-top:var(--spacing-border-width) solid var(--color-neutral-subtle-hover)}
+h3{margin:var(--spacing-2xl) 0 var(--spacing-sm)}
+h2,h3{scroll-margin-top:var(--spacing-lg)}
+.gw-anchor{margin-inline-start:var(--spacing-sm);font-size:.7em;color:var(--color-on-surface-muted);text-decoration:none;opacity:0}
+h2:hover .gw-anchor,h3:hover .gw-anchor,.gw-anchor:focus-visible{opacity:1}
+.gw-intro,.gw-spec{margin:var(--spacing-sm) 0 0;color:var(--color-on-surface-muted)}
+.gw-demo{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--spacing-2xl);min-height:var(--spacing-control-xl);padding:var(--spacing-lg) var(--spacing-2xl);background:var(--color-surface-level-1, var(--color-surface));border:var(--spacing-border-width) solid var(--color-neutral-subtle-hover);border-radius:var(--rounded-overlay)}
+.gw-demo+.gw-demo{margin-top:var(--spacing-sm)}
+.gw-cell{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-sm);margin:0}
+.gw-cell figcaption{color:var(--color-on-surface-muted)}
+.gw-scroll{overflow-x:auto;width:100%}
+.gw-m{border-collapse:collapse;margin-inline:auto}
+.gw-m th,.gw-m td{padding:var(--spacing-md) var(--spacing-lg);text-align:center;vertical-align:middle;font-weight:inherit}
+.gw-m thead th{color:var(--color-on-surface-muted)}
+.gw-m tbody th{text-align:start;color:var(--color-on-surface-muted)}
+.gw-m tbody tr+tr{border-top:var(--spacing-border-width) solid var(--color-neutral-subtle-hover)}
+/* foundations */
+.gw-sw{display:flex;flex-direction:column;gap:var(--spacing-xs);width:calc(var(--spacing-control-xl) * 2)}
+.gw-sw i{display:block;height:var(--spacing-control-md);border:var(--spacing-border-width) solid var(--color-neutral-subtle-pressed);border-radius:var(--rounded-overlay)}
+.gw-sw span{color:var(--color-on-surface-muted)}
+.gw-strip{display:flex;flex-wrap:wrap;gap:0;justify-content:center;width:100%}
+.gw-strip div{display:flex;flex:1;min-width:calc(var(--spacing-control-md) + var(--spacing-xs));height:var(--spacing-control-lg);align-items:flex-end;justify-content:center;padding-bottom:var(--spacing-xs);color:var(--color-on-surface)}
+.gw-strip div:first-child{border-start-start-radius:var(--rounded-overlay);border-end-start-radius:var(--rounded-overlay)}
+.gw-strip div:last-child{border-start-end-radius:var(--rounded-overlay);border-end-end-radius:var(--rounded-overlay)}
+.gw-box-demo{width:calc(var(--spacing-control-xl) * 2);height:calc(var(--spacing-control-xl) * 1.5);background:var(--color-surface);border:var(--spacing-border-width) solid var(--color-neutral-subtle-pressed)}
+.gw-bar{background:var(--color-primary);border-radius:var(--rounded-overlay)}
+.gw-sqr{background:var(--color-primary-container);border:var(--spacing-border-width) solid var(--color-primary)}
+
+/* ---------- demo CSS: shared ---------- */
+.gw-ic{width:var(--ic);height:var(--ic);flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gw-ic.sw{stroke-width:2}
+[data-demo-state=focus],.gw-btn:focus-visible,.gw-link:focus-visible,.gw-chip:focus-visible{outline:var(--spacing-focus-ring-width) solid var(--color-focus-ring);outline-offset:var(--spacing-focus-ring-offset)}
+@keyframes gw-turn{to{transform:rotate(1turn)}}
+
+/* ---------- demo CSS: button ---------- */
+.gw-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;height:var(--h);padding:0 var(--px);border:var(--spacing-border-width) solid var(--bd,transparent);border-radius:var(--rounded-control);background:var(--bg);color:var(--fg);cursor:pointer;white-space:nowrap}
+.gw-btn[data-size=xs]{--h:var(--spacing-control-xs);--px:var(--spacing-sm);--gap:var(--spacing-xs);--ic:var(--spacing-icon-sm)}
+.gw-btn[data-size=s]{--h:var(--spacing-control-sm);--px:var(--spacing-md);--gap:var(--spacing-xs);--ic:var(--spacing-icon-sm)}
+.gw-btn[data-size=m]{--h:var(--spacing-control-md);--px:var(--spacing-lg);--gap:var(--spacing-sm);--ic:var(--spacing-icon-md)}
+.gw-btn[data-size=l]{--h:var(--spacing-control-lg);--px:var(--spacing-xl);--gap:var(--spacing-sm);--ic:var(--spacing-icon-lg)}
+.gw-btn[data-size=xl]{--h:var(--spacing-control-xl);--px:var(--spacing-2xl);--gap:var(--spacing-md);--ic:var(--spacing-icon-xl)}
+.gw-btn .gw-c{display:inline-flex;align-items:center;gap:var(--gap)}
+.gw-btn[data-only]{width:var(--h);padding:0}
+.gw-btn[data-only] .gw-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gw-btn[data-full]{width:100%}
+.gw-btn[data-variant=filled]{--bg:var(--color-primary);--bgh:var(--color-primary-hover);--bgp:var(--color-primary-pressed);--fg:var(--color-on-primary);--fgh:var(--color-on-primary)}
+.gw-btn[data-variant=tonal]{--bg:var(--color-primary-container);--bgh:var(--color-primary-container-hover);--bgp:var(--color-primary-container-pressed);--fg:var(--color-on-primary-container);--fgh:var(--color-on-primary-container)}
+.gw-btn[data-variant=danger]{--bg:var(--color-danger);--bgh:var(--color-danger-hover);--bgp:var(--color-danger-pressed);--fg:var(--color-on-danger);--fgh:var(--color-on-danger)}
+.gw-btn[data-variant=outlined],.gw-btn[data-variant=text]{--bg:transparent;--bgh:var(--color-primary-subtle-hover);--bgp:var(--color-primary-subtle-pressed);--fg:var(--color-primary);--fgh:var(--color-on-primary-subtle)}
+.gw-btn[data-variant=outlined]{--bd:var(--color-outline)}
+.gw-btn:where(:hover:not(:disabled,[data-loading])),.gw-btn[data-demo-state=hover]{background:var(--bgh);color:var(--fgh)}
+.gw-btn:where(:active:not(:disabled,[data-loading])),.gw-btn[data-demo-state=pressed]{background:var(--bgp);color:var(--fgh)}
+.gw-btn:disabled{background:var(--color-disabled-container);color:var(--color-on-disabled);border-color:transparent;cursor:not-allowed}
+.gw-btn[data-variant=outlined]:disabled,.gw-btn[data-variant=text]:disabled{background:transparent}
+.gw-btn[data-variant=outlined]:disabled{border-color:var(--color-disabled-container)}
+.gw-btn[data-loading]{cursor:progress}
+.gw-btn[data-loading] .gw-c{visibility:hidden}
+.gw-spin{position:absolute;inset:50% auto auto 50%;width:var(--ic);height:var(--ic);margin:calc(var(--ic) / -2) 0 0 calc(var(--ic) / -2);border:var(--spacing-focus-ring-width) solid currentColor;border-top-color:transparent;border-radius:var(--rounded-avatar);animation:gw-turn 1s linear infinite}
+@media (prefers-reduced-motion:reduce){.gw-spin{animation-duration:2.75s}}
+.gw-btn[data-floating]{box-shadow:var(--elevation-level-3)}
+.gw-btn[data-floating]:where(:hover){box-shadow:var(--elevation-level-4)}
+.gw-btn[data-floating]:where(:active){box-shadow:var(--elevation-level-3)}
+
+/* ---------- demo CSS: link ---------- */
+.gw-link{--lc:var(--color-primary);color:var(--lc);border-radius:var(--rounded-overlay);cursor:pointer}
+.gw-link[data-variant=inline]{text-decoration:underline;text-decoration-thickness:var(--spacing-border-width)}
+.gw-link[data-variant=standalone]{display:inline-flex;align-items:center;gap:var(--gap);text-decoration:none}
+.gw-link[data-variant=standalone] .gw-u{text-decoration:none}
+.gw-link[data-size=s]{--gap:var(--spacing-xs);--ic:var(--spacing-icon-sm)}
+.gw-link[data-size=m]{--gap:var(--spacing-xs);--ic:var(--spacing-icon-md)}
+.gw-link[data-size=l]{--gap:var(--spacing-sm);--ic:var(--spacing-icon-lg)}
+.gw-link:where(:hover:not([data-dis])),.gw-link[data-demo-state=hover]{--lc:var(--color-primary-hover)}
+.gw-link:where(:active:not([data-dis])),.gw-link[data-demo-state=pressed]{--lc:var(--color-primary-pressed)}
+.gw-link[data-demo-state=visited]{--lc:var(--color-link-visited)}
+.gw-link[data-variant=standalone]:where(:hover:not([data-dis]),:active:not([data-dis]),:focus-visible) .gw-u,.gw-link[data-variant=standalone][data-demo-state] .gw-u{text-decoration:underline;text-decoration-thickness:var(--spacing-border-width)}
+.gw-link[data-demo-state=visited][data-variant=standalone] .gw-u{text-decoration:none}
+.gw-link[data-dis]{--lc:var(--color-on-disabled);cursor:not-allowed}
+.gw-link[data-dis][data-variant=standalone] .gw-u{text-decoration:none}
+.gw-sent{margin:0}
+
+/* ---------- demo CSS: chip ---------- */
+.gw-chip{display:inline-flex;align-items:center;height:var(--h);padding-inline:var(--px);gap:var(--gap);border:var(--spacing-border-width) solid var(--color-outline);border-radius:var(--rounded-control);background:transparent;color:var(--color-on-surface);cursor:pointer;white-space:nowrap}
+.gw-chip[data-mode=removable]{cursor:default}
+.gw-chip[data-size=s]{--h:var(--spacing-control-xs);--px:var(--spacing-sm);--pn:var(--spacing-xs);--gap:var(--spacing-xs);--ic:var(--spacing-icon-sm);--av:var(--spacing-icon-md);--x:var(--spacing-icon-md)}
+.gw-chip[data-size=m]{--h:var(--spacing-control-sm);--px:var(--spacing-md);--pn:var(--spacing-sm);--gap:var(--spacing-sm);--ic:var(--spacing-icon-md);--av:var(--spacing-icon-lg);--x:var(--spacing-icon-lg)}
+.gw-chip[data-lead]{padding-inline-start:var(--pn)}
+.gw-chip[data-trail]{padding-inline-end:var(--pn)}
+.gw-chip:where(:not([data-mode=removable],[data-dis]):hover),.gw-chip[data-demo-state=hover]:not([data-sel]){background:var(--color-neutral-subtle-hover)}
+.gw-chip:where(:not([data-mode=removable],[data-dis]):active),.gw-chip[data-demo-state=pressed]:not([data-sel]){background:var(--color-neutral-subtle-pressed)}
+.gw-chip[data-sel]{background:var(--color-primary-container);color:var(--color-on-primary-container);border-color:transparent}
+.gw-chip[data-sel]:where(:not([data-dis]):hover),.gw-chip[data-sel][data-demo-state=hover]{background:var(--color-primary-container-hover)}
+.gw-chip[data-sel]:where(:not([data-dis]):active),.gw-chip[data-sel][data-demo-state=pressed]{background:var(--color-primary-container-pressed)}
+.gw-chip[data-dis]{background:transparent;color:var(--color-on-disabled);border-color:var(--color-disabled-container);cursor:not-allowed}
+.gw-chip[data-dis][data-sel]{background:var(--color-disabled-container);border-color:transparent}
+.gw-av{display:grid;place-items:center;width:var(--av);height:var(--av);border-radius:var(--rounded-avatar);background:var(--color-neutral-subtle-pressed);color:var(--color-on-surface)}
+.gw-chip[data-dis] .gw-av{background:var(--color-disabled-container);color:var(--color-on-disabled)}
+.gw-chip-x{display:grid;place-items:center;width:var(--x);height:var(--x);padding:0;border:0;border-radius:var(--rounded-avatar);background:transparent;color:var(--color-on-surface);cursor:pointer}
+.gw-chip-x:where(:hover:not(:disabled)),.gw-chip-x[data-demo-state=hover]{background:var(--color-neutral-subtle-hover)}
+.gw-chip-x:where(:active:not(:disabled)),.gw-chip-x[data-demo-state=pressed]{background:var(--color-neutral-subtle-pressed)}
+.gw-chip-x:focus-visible,.gw-chip-x[data-demo-state=focus]{outline-offset:0}
+.gw-chip-x:disabled{color:var(--color-on-disabled);cursor:not-allowed}
+.gw-chip-x:focus-visible{outline:var(--spacing-focus-ring-width) solid var(--color-focus-ring)}
+
+/* ---------- demo CSS: badge ---------- */
+.gw-badge{display:inline-flex;align-items:center;justify-content:center;background:var(--bb);color:var(--bf);vertical-align:middle;white-space:nowrap}
+.gw-badge[data-size=s]{--ch:var(--spacing-icon-sm);--dot:var(--spacing-sm);--sh:var(--spacing-icon-md)}
+.gw-badge[data-size=m]{--ch:var(--spacing-icon-md);--dot:var(--spacing-md);--sh:var(--spacing-icon-lg)}
+.gw-badge[data-type=count]{height:var(--ch);min-width:var(--ch);padding-inline:var(--spacing-xs);border-radius:var(--rounded-avatar)}
+.gw-badge[data-type=dot]{width:var(--dot);height:var(--dot);border-radius:var(--rounded-avatar)}
+.gw-badge[data-type=status]{height:var(--sh);padding-inline:var(--spacing-sm);border-radius:var(--rounded-overlay)}
+.gw-badge[data-variant=primary]{--bb:var(--color-primary);--bf:var(--color-on-primary)}
+.gw-badge[data-variant=danger]{--bb:var(--color-danger);--bf:var(--color-on-danger)}
+.gw-badge[data-variant=success]{--bb:var(--color-success);--bf:var(--color-on-success)}
+.gw-badge[data-variant=warning]{--bb:var(--color-warning);--bf:var(--color-on-warning)}
+.gw-badge[data-variant=neutral]{--bb:var(--color-neutral-subtle-pressed);--bf:var(--color-on-surface)}
+.gw-host{position:relative;display:inline-flex;--ic:var(--spacing-icon-lg);color:var(--color-on-surface)}
+.gw-host .gw-badge{position:absolute;inset:0 0 auto auto;transform:translate(50%,-50%)}
+
+/* ---------- demo CSS: checkbox, radio, switch ---------- */
+.gw-choice{--cf:transparent;--cb:var(--color-outline);--cm:var(--color-on-primary);position:relative;display:inline-flex;align-items:center;gap:var(--spacing-sm);min-height:var(--rh);color:var(--color-on-surface);cursor:pointer}
+[data-kind][data-size=s]{--ic:var(--spacing-icon-sm);--rh:var(--spacing-control-xs)}
+[data-kind][data-size=m]{--ic:var(--spacing-icon-md);--rh:var(--spacing-control-sm)}
+[data-kind=switch][data-size=s]{--ic:var(--spacing-icon-md);--tw:var(--spacing-control-md)}
+[data-kind=switch][data-size=m]{--ic:var(--spacing-icon-lg);--tw:var(--spacing-control-lg)}
+.gw-choice input{position:absolute;opacity:0;width:var(--ic);height:var(--ic);margin:0;inset-inline-start:0}
+.gw-ctl{position:relative;flex:none;display:grid;place-items:center;width:var(--ic);height:var(--ic);border:var(--spacing-border-width) solid var(--cb);border-radius:min(var(--rounded-control),calc(var(--ic) / 4));background:var(--cf);color:var(--cm)}
+.gw-ctl .gw-ic{display:none;position:absolute;inset:calc(var(--spacing-border-width) * -1)}
+.gw-choice[data-sel]:not([data-indet]) .m-check,.gw-choice[data-indet] .m-dash{display:block}
+.gw-choice[data-kind=radio] .gw-ctl{border-radius:var(--rounded-avatar)}
+.gw-choice[data-kind=radio] .gw-ctl::after{content:"";display:none;width:var(--spacing-sm);height:var(--spacing-sm);border-radius:var(--rounded-avatar);background:var(--cm)}
+.gw-choice[data-kind=radio][data-sel] .gw-ctl::after{display:block}
+.gw-choice[data-kind=switch] .gw-ctl{width:var(--tw);border-radius:var(--rounded-avatar);display:block}
+.gw-choice[data-kind=switch] .gw-ctl::after{content:"";position:absolute;top:calc(var(--spacing-xs) - var(--spacing-border-width));inset-inline-start:calc(var(--spacing-xs) - var(--spacing-border-width));width:calc(var(--ic) - var(--spacing-xs) * 2);height:calc(var(--ic) - var(--spacing-xs) * 2);border-radius:var(--rounded-avatar);background:var(--cb)}
+.gw-choice[data-kind=switch][data-sel] .gw-ctl::after{background:var(--cm);transform:translateX(calc(var(--tw) - var(--ic)))}
+.gw-choice[data-sel]{--cf:var(--color-primary);--cb:transparent}
+.gw-choice:where(:hover:not([data-dis])),.gw-choice[data-demo-state=hover]:not([data-sel]){--cb:var(--color-on-surface)}
+.gw-choice:where(:active:not([data-dis])),.gw-choice[data-demo-state=pressed]:not([data-sel]){--cb:var(--color-on-surface);--cf:var(--color-neutral-subtle-hover)}
+.gw-choice[data-sel]:where(:hover:not([data-dis])),.gw-choice[data-sel][data-demo-state=hover]{--cf:var(--color-primary-hover);--cb:transparent}
+.gw-choice[data-sel]:where(:active:not([data-dis])),.gw-choice[data-sel][data-demo-state=pressed]{--cf:var(--color-primary-pressed);--cb:transparent}
+.gw-choice[data-error]:not([data-sel]){--cb:var(--color-danger)}
+.gw-choice[data-error]:not([data-sel]):where(:hover:not([data-dis])){--cb:var(--color-danger-hover)}
+.gw-choice[data-error][data-sel] .gw-ctl{box-shadow:0 0 0 var(--spacing-focus-ring-offset) var(--color-surface),0 0 0 calc(var(--spacing-focus-ring-offset) + var(--spacing-focus-ring-width)) var(--color-danger)}
+.gw-choice input:focus-visible+.gw-ctl,.gw-choice[data-demo-state=focus] .gw-ctl{outline:var(--spacing-focus-ring-width) solid var(--color-focus-ring);outline-offset:var(--spacing-focus-ring-offset)}
+.gw-choice[data-error][data-sel] input:focus-visible+.gw-ctl,.gw-choice[data-error][data-sel][data-demo-state=focus] .gw-ctl{outline-offset:calc(var(--spacing-focus-ring-offset) * 2 + var(--spacing-focus-ring-width))}
+.gw-choice[data-dis]{--cf:transparent;--cb:var(--color-on-disabled);--cm:var(--color-on-disabled);color:var(--color-on-disabled);cursor:not-allowed}
+.gw-choice[data-dis][data-sel]{--cf:var(--color-disabled-container)}
+.gw-cw{display:flex;flex-direction:column;gap:var(--spacing-xs)}
+.gw-sup{display:flex;align-items:center;gap:var(--spacing-xs);color:var(--color-on-surface-muted)}
+.gw-sup.err{color:var(--color-danger)}
+.gw-sup .gw-ic{--ic:var(--spacing-icon-sm)}
+.gw-cw .gw-sup{margin-inline-start:calc(var(--ic) + var(--spacing-sm))}
+.gw-group{display:flex;flex-direction:column;gap:var(--spacing-xs);margin:0;padding:0;border:0;min-width:0}
+.gw-group legend{padding:0 0 var(--spacing-sm);color:var(--color-on-surface)}
+
+/* ---------- demo CSS: text field ---------- */
+.gw-field{display:flex;flex-direction:column;gap:var(--spacing-xs);width:var(--spacing-floating-max-width);--fb:var(--color-outline);--fbh:var(--color-on-surface);color:var(--color-on-surface)}
+.gw-field[data-size=s]{--h:var(--spacing-control-sm);--px:var(--spacing-sm);--gap:var(--spacing-xs);--ic:var(--spacing-icon-sm);--pb:var(--spacing-sm)}
+.gw-field[data-size=m]{--h:var(--spacing-control-md);--px:var(--spacing-md);--gap:var(--spacing-sm);--ic:var(--spacing-icon-md);--pb:var(--spacing-sm)}
+.gw-field[data-size=l]{--h:var(--spacing-control-lg);--px:var(--spacing-md);--gap:var(--spacing-sm);--ic:var(--spacing-icon-lg);--pb:var(--spacing-md)}
+.gw-field[data-error]{--fb:var(--color-danger);--fbh:var(--color-danger-hover)}
+.gw-field[data-ro]{--fb:var(--color-outline)}
+.gw-box{display:flex;align-items:center;gap:var(--gap);height:var(--h);padding-inline:var(--px);border:var(--spacing-border-width) solid var(--fb);border-radius:var(--rounded-control);background:transparent;color:var(--color-on-surface-muted)}
+.gw-field[data-multi] .gw-box{align-items:flex-start;height:auto;min-height:var(--h);padding-block:var(--pb)}
+.gw-box input,.gw-box textarea{flex:1;min-width:0;width:100%;padding:0;border:0;outline:0;background:transparent;color:var(--color-on-surface);resize:none}
+.gw-box textarea{resize:vertical}
+.gw-box ::placeholder{color:var(--color-on-surface-muted);opacity:1}
+.gw-field:not([data-ro],[data-dis]) .gw-box:where(:hover),.gw-field[data-demo-state=hover] .gw-box{border-color:var(--fbh)}
+.gw-field:focus-within .gw-box,.gw-field[data-demo-state=focus] .gw-box{outline:var(--spacing-focus-ring-width) solid var(--color-focus-ring);outline-offset:var(--spacing-focus-ring-offset)}
+.gw-field[data-ro] .gw-box{background:var(--color-neutral-subtle-hover)}
+.gw-field[data-ro] .gw-box{color:var(--color-on-surface)}
+.gw-field[data-dis]{color:var(--color-on-disabled)}
+.gw-field[data-dis] .gw-box{background:var(--color-disabled-container);border-color:transparent;color:var(--color-on-disabled)}
+.gw-field[data-dis] .gw-box input,.gw-field[data-dis] .gw-box textarea,.gw-field[data-dis] .gw-sup,.gw-field[data-dis] .gw-box ::placeholder{color:var(--color-on-disabled)}
+.gw-field .gw-sup{justify-content:space-between}
+.gw-field .gw-sup span{display:inline-flex;align-items:center;gap:var(--spacing-xs)}
+.gw-req{color:var(--color-on-surface)}
+@media (max-width:48em){.gw-nav{position:static;width:auto;inset:auto}main{margin-inline-start:0;padding-inline:var(--spacing-lg)}}
+</style>
+</head>
+<body>
+<nav class="gw-nav" aria-label="Chapters">
+  <p class="gw-nav-brand t-lg">Groundwork preview</p>
+  <div id="toc"></div>
+  <button type="button" id="mode" class="t-md" hidden aria-pressed="false">Dark mode</button>
+</nav>
+<main>
+  <h1 class="t-xl">Theme and components preview</h1>
+  <aside class="gw-banner t-md" role="note"><strong>Preview only.</strong> The CSS of this page is demo CSS: it displays your theme and is not code to reuse. Write the component code from the specs in <a href="https://github.com/GWellss/groundwork/tree/main/components" target="_blank" rel="noopener">components/*.md</a>.</aside>
+  <aside id="missing" class="gw-missing t-md" role="alert" hidden><strong>tokens.css not found.</strong> This page reads tokens.css from its own folder. Run <code>python3 theme/theme.py</code> (it writes tokens.css and this page into the output folder), then open the copy of this page that sits next to the generated tokens.css.</aside>
+  <div id="chapters"></div>
+</main>
+<script>
+(function () {
+"use strict";
+var DOC = "https://github.com/GWellss/groundwork/blob/main/components/";
+var T = {xs: "sm", s: "sm", m: "md", l: "lg", xl: "xl"};  // component size -> label typography
+var root = document.documentElement;
+var tokVal = function (n) { return getComputedStyle(root).getPropertyValue(n).trim(); };
+var kebab = function (s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
+
+/* ---------- building blocks ---------- */
+var ICON = {
+  plus: '<path d="M12 5v14M5 12h14"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  check: '<path d="M5 12l5 5 9-10"/>', dash: '<path d="M6 12h12"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>', search: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0"/>'
+};
+var ic = function (n, cls) { return '<svg class="gw-ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + "</svg>"; };
+var stA = function (s) { return s && /^(hover|pressed|focus|visited)$/.test(s) ? ' data-demo-state="' + s + '"' : ""; };
+var uid = (function () { var i = 0; return function () { return "gw-f" + (++i); }; })();
+
+var demo = function (html) { return '<div class="gw-demo">' + html + "</div>"; };
+var cell = function (cap, html) { return '<figure class="gw-cell">' + html + '<figcaption class="t-sm">' + cap + "</figcaption></figure>"; };
+var section = function (cid, title, html) {
+  var id = cid + "-" + kebab(title);
+  return '<h3 id="' + id + '" class="t-lg">' + title + '<a class="gw-anchor" href="#' + id + '" aria-label="Link to ' + title + '">#</a></h3>' + html;
+};
+var matrix = function (cols, rows) {  // rows: [[label, [cellHtml...]]]
+  return '<div class="gw-demo"><div class="gw-scroll"><table class="gw-m t-md"><thead><tr><th></th>' +
+    cols.map(function (c) { return '<th scope="col">' + c + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    rows.map(function (r) { return '<tr><th scope="row">' + r[0] + "</th>" + r[1].map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>"; }).join("") +
+    "</tbody></table></div></div>";
+};
+var STATES = ["enabled", "hover", "pressed", "focus", "disabled"];
+
+/* ---------- component builders ---------- */
+var button = function (o) {
+  o = o || {};
+  var v = o.v || "filled", s = o.s || "m", label = o.label || "Button", dis = o.st === "disabled", load = o.st === "loading";
+  var body = (o.lead ? ic(o.lead) : "") + '<span class="gw-lbl">' + label + "</span>" + (o.trail ? ic(o.trail) : "");
+  return '<button type="button" class="gw-btn t-' + T[s] + '" data-variant="' + v + '" data-size="' + s + '"' +
+    (o.only ? ' data-only aria-label="' + label + '"' : "") + (o.full ? " data-full" : "") + (o.fl ? " data-floating" : "") +
+    stA(o.st) + (dis ? " disabled" : "") + (load ? ' data-loading aria-busy="true"' : "") + '><span class="gw-c">' + body + "</span>" +
+    (load ? '<span class="gw-spin" aria-hidden="true"></span>' : "") + "</button>";
+};
+
+var link = function (o) {
+  o = o || {};
+  var v = o.v || "inline", s = o.s || "m", dis = o.st === "disabled", label = o.label || "Link label";
+  var inner = v === "standalone" ? '<span class="gw-u">' + label + "</span>" + (o.trail ? ic("arrow") : "") : label;
+  return "<a class=\"gw-link" + (v === "standalone" ? " t-" + T[s] : "") + '" data-variant="' + v + '" data-size="' + s + '"' + stA(o.st) +
+    (dis ? ' data-dis aria-disabled="true"' : ' href="#"') + ">" + inner + "</a>";
+};
+
+var chip = function (o) {  // mode: action | selectable | removable
+  o = o || {};
+  var s = o.s || "m", mode = o.mode || "action", label = o.label || "Label", dis = o.st === "disabled";
+  var lead = mode === "selectable" && o.sel ? ic("check") : o.lead ? ic(o.lead) : o.av ? '<span class="gw-av t-sm" aria-hidden="true">' + o.av + "</span>" : "";
+  var common = ' data-size="' + s + '" data-mode="' + mode + '"' + (lead ? " data-lead" : "") + (o.sel ? " data-sel" : "") + (dis ? " data-dis" : "");
+  if (mode === "removable") {
+    return '<span class="gw-chip t-' + T[s] + '"' + common + " data-trail>" + lead + "<span>" + label + '</span><button type="button" class="gw-chip-x"' +
+      stA(o.st) + (dis ? " disabled" : "") + ' aria-label="Remove ' + label + '">' + ic("close") + "</button></span>";
+  }
+  return '<button type="button" class="gw-chip t-' + T[s] + '"' + common + (mode === "selectable" ? ' aria-pressed="' + !!o.sel + '"' : "") + stA(o.st) + (dis ? " disabled" : "") + ">" + lead + "<span>" + label + "</span></button>";
+};
+
+var badge = function (o) {
+  var t = o.t || "count", s = o.s || "m", v = o.v || "primary";
+  var txt = t === "dot" ? "" : t === "count" ? (o.n === undefined ? 3 : o.n) : (o.text || "Status");
+  return '<span class="gw-badge t-' + (s === "s" ? "sm" : "md") + '" data-type="' + t + '" data-variant="' + v + '" data-size="' + s + '"' +
+    (t === "dot" ? ' role="img" aria-label="New"' : "") + ">" + txt + "</span>";
+};
+
+var choice = function (o) {  // kind: checkbox | radio | switch
+  var k = o.k || "checkbox", s = o.s || "m", sel = o.sel || o.ind;
+  var inp = '<input type="' + (k === "radio" ? "radio" : "checkbox") + '"' + (k === "switch" ? ' role="switch"' : "") + (o.name ? ' name="' + o.name + '"' : "") +
+    (o.sel ? " checked" : "") + (o.dis ? " disabled" : "") + ">";
+  var html = '<label class="gw-choice t-' + (s === "s" ? "sm" : "md") + '" data-kind="' + k + '" data-size="' + s + '"' + (sel ? " data-sel" : "") + (o.ind ? " data-indet" : "") +
+    (o.dis ? " data-dis" : "") + (o.err ? " data-error" : "") + stA(o.st) + ">" + inp + '<span class="gw-ctl" aria-hidden="true">' +
+    (k === "checkbox" ? ic("check", "m-check") + ic("dash", "m-dash") : "") + "</span><span>" + (o.label || "Label") + "</span></label>";
+  if (!o.help && !o.errMsg) return html;
+  return '<div class="gw-cw t-' + (s === "s" ? "sm" : "md") + '" data-kind="' + k + '" data-size="' + s + '">' + html +
+    (o.errMsg ? '<div class="gw-sup err">' + ic("alert") + "<span>" + o.errMsg + "</span></div>" : '<div class="gw-sup">' + o.help + "</div>") + "</div>";
+};
+
+var field = function (o) {
+  o = o || {};
+  var s = o.s || "m", id = uid(), tv = s === "l" ? "lg" : "md", ts = s === "s" ? "sm" : "md";
+  var sup = o.err ? '<span class="err" style="color:var(--color-danger)">' + ic("alert") + o.err + "</span>" : o.help ? "<span>" + o.help + "</span>" : "";
+  var cnt = o.counter ? "<span>0 / 80</span>" : "";
+  var attrs = o.ph ? ' placeholder="' + o.ph + '"' : "";
+  attrs += (o.val ? ' value="' + o.val + '"' : "") + (o.dis ? " disabled" : "") + (o.ro ? " readonly" : "") + (o.err ? ' aria-invalid="true"' : "");
+  var ctl = o.multi ? '<textarea id="' + id + '" class="t-' + tv + '" rows="3"' + attrs.replace(/ value="[^"]*"/, "") + ">" + (o.val || "") + "</textarea>"
+                    : '<input id="' + id + '" class="t-' + tv + '" type="text"' + attrs + ">";
+  return '<div class="gw-field" data-size="' + s + '"' + (o.multi ? " data-multi" : "") + (o.err ? " data-error" : "") + (o.ro ? " data-ro" : "") + (o.dis ? " data-dis" : "") + stA(o.st) + ">" +
+    '<label for="' + id + '" class="t-' + ts + '">' + (o.label || "Label") + (o.req ? ' <span class="gw-req" aria-hidden="true">*</span>' : "") + "</label>" +
+    '<div class="gw-box">' + (o.lead ? ic(o.lead) : "") + (o.pre ? '<span class="t-' + ts + '">' + o.pre + "</span>" : "") + ctl +
+    (o.suf ? '<span class="t-' + ts + '">' + o.suf + "</span>" : "") + (o.trail ? ic(o.trail) : "") + "</div>" +
+    (sup || cnt ? '<div class="gw-sup t-' + ts + '">' + (sup || "<span></span>") + cnt + "</div>" : "") + "</div>";
+};
+
+/* ---------- chapters ---------- */
+var VARIANTS = ["filled", "tonal", "outlined", "text", "danger"];
+var CHAPTERS = [];
+
+CHAPTERS.push({id: "foundations", title: "Foundations", group: "Foundations", intro: "What tokens.css exposes: palettes, semantic colors, label typography, rounded, elevation and spacing.", render: foundations});
+
+CHAPTERS.push({id: "button", title: "Button", group: "Components", sub: "Actions", intro: "Triggers an action in place. Floating is shown at the end.", render: function (c) {
+  var states = ["enabled", "hover", "pressed", "focus", "disabled", "loading"];
+  return section(c, "Variants", demo(VARIANTS.map(function (v) { return cell(v, button({v: v})); }).join(""))) +
+    section(c, "Sizes", demo(["xs", "s", "m", "l", "xl"].map(function (s) { return cell(s, button({s: s})); }).join("")) +
+      demo(["xs", "s", "m", "l", "xl"].map(function (s) { return cell("icon-only " + s, button({s: s, only: true, lead: "plus", label: "Add"})); }).join(""))) +
+    section(c, "States", matrix(states, VARIANTS.map(function (v) { return [v, states.map(function (st) { return button({v: v, st: st}); })]; }))) +
+    section(c, "Configurations", demo(
+      cell("label only", button()) + cell("leading icon", button({lead: "plus"})) + cell("trailing icon", button({trail: "arrow"})) +
+      cell("both icons", button({lead: "plus", trail: "arrow"})) + cell("icon-only", button({only: true, lead: "plus", label: "Add"}))) +
+      demo('<div style="width:100%">' + button({full: true, label: "Full width"}) + "</div>")) +
+    section(c, "Floating", demo(cell("extended, l", button({s: "l", fl: true, lead: "plus", label: "Compose"})) + cell("icon-only, xl", button({s: "xl", fl: true, only: true, lead: "plus", label: "Compose"}))));
+}});
+
+CHAPTERS.push({id: "link", title: "Link", group: "Components", sub: "Actions", intro: "Navigates somewhere. The visited state is shown through a forced state: the platform sets it from history.", render: function (c) {
+  var st = ["enabled", "hover", "pressed", "focus", "visited", "disabled"];
+  var sent = function (st) { return '<p class="gw-sent t-md">Read the ' + link({st: st}) + " first.</p>"; };
+  return section(c, "Variants", demo(cell("inline", sent()) + cell("standalone", link({v: "standalone"})) + cell("standalone + icon", link({v: "standalone", trail: true})))) +
+    section(c, "Sizes", demo(["s", "m", "l"].map(function (s) { return cell("standalone " + s, link({v: "standalone", s: s, trail: true})); }).join(""))) +
+    section(c, "States", matrix(st, [
+      ["inline", st.map(function (s) { return sent(s); })],
+      ["standalone", st.map(function (s) { return link({v: "standalone", st: s, trail: true}); })]]));
+}});
+
+CHAPTERS.push({id: "chip", title: "Chip", group: "Components", sub: "Actions", intro: "Action, selectable or removable. The state of a removable chip is carried by its remove button.", render: function (c) {
+  var rows = [
+    ["action", function (st) { return chip({st: st, lead: "plus", label: "Action"}); }],
+    ["selectable, off", function (st) { return chip({mode: "selectable", st: st, label: "Filter"}); }],
+    ["selectable, on", function (st) { return chip({mode: "selectable", sel: true, st: st, label: "Filter"}); }],
+    ["removable", function (st) { return chip({mode: "removable", st: st, label: "Tag"}); }]];
+  return section(c, "Variants", demo(cell("default (action)", chip({lead: "mail", label: "Action"})) + cell("selected", chip({mode: "selectable", sel: true, label: "Selected"})) +
+      cell("removable", chip({mode: "removable", label: "Removable"})) + cell("avatar", chip({av: "AB", label: "Person"})) + cell("avatar, removable", chip({mode: "removable", av: "AB", label: "Person"})))) +
+    section(c, "Sizes", demo(["s", "m"].map(function (s) { return cell(s, chip({s: s, lead: "plus", label: "Action"}) + " " + chip({s: s, mode: "removable", label: "Tag"})); }).join(""))) +
+    section(c, "States", matrix(STATES, rows.map(function (r) { return [r[0], STATES.map(r[1])]; })));
+}});
+
+CHAPTERS.push({id: "checkbox", title: "Checkbox", group: "Components", sub: "Inputs", intro: "A box for an on/off option, with a mixed state. Error shows the enabled look only.", render: function (c) {
+  var cols = STATES;
+  return section(c, "Variants", demo(cell("unchecked", choice({})) + cell("checked", choice({sel: true})) + cell("indeterminate", choice({ind: true})))) +
+    section(c, "Sizes", demo(["s", "m"].map(function (s) { return cell(s, choice({s: s, sel: true})); }).join(""))) +
+    section(c, "States", matrix(cols, [["unchecked", cols.map(function (st) { return choice({st: st === "disabled" ? "" : st, dis: st === "disabled", label: "Option"}); })],
+      ["checked", cols.map(function (st) { return choice({sel: true, st: st === "disabled" ? "" : st, dis: st === "disabled", label: "Option"}); })],
+      ["indeterminate", cols.map(function (st) { return choice({ind: true, st: st === "disabled" ? "" : st, dis: st === "disabled", label: "Option"}); })]])) +
+    section(c, "Helper and error", demo(cell("helper text", choice({help: "Optional hint under the row"})) + cell("error, unchecked", choice({err: true, errMsg: "This box must be checked"})) +
+      cell("error, checked", choice({err: true, sel: true, errMsg: "Something is wrong"}))));
+}});
+
+CHAPTERS.push({id: "radio", title: "Radio", group: "Components", sub: "Inputs", intro: "One choice among exclusive options, always inside a group with a legend.", render: function (c) {
+  var group = function (o) {
+    o = o || {};
+    var items = ["Alpha", "Beta", "Gamma"].map(function (l, i) {
+      return choice({k: "radio", s: o.s, name: uid(), sel: i === 1, dis: o.dis, err: o.err, label: l, st: i === 0 ? o.st : ""});
+    });
+    return '<fieldset class="gw-group"' + (o.dis ? " disabled" : "") + '><legend class="t-md">Legend</legend>' + items.join("") + "</fieldset>";
+  };
+  var one = function (st) { return choice({k: "radio", name: uid(), label: "Option", st: st === "disabled" ? "" : st, dis: st === "disabled"}); };
+  var oneSel = function (st) { return choice({k: "radio", name: uid(), sel: true, label: "Option", st: st === "disabled" ? "" : st, dis: st === "disabled"}); };
+  return section(c, "Variants", demo(cell("unselected", one()) + cell("selected", oneSel()))) +
+    section(c, "Sizes", demo(["s", "m"].map(function (s) { return cell(s, choice({k: "radio", s: s, name: uid(), sel: true})); }).join(""))) +
+    section(c, "States", matrix(STATES, [["unselected", STATES.map(one)], ["selected", STATES.map(oneSel)]])) +
+    section(c, "Group", demo(cell("group", group()) + cell("error", group({err: true})) + cell("disabled", group({dis: true}))));
+}});
+
+CHAPTERS.push({id: "switch", title: "Switch", group: "Components", sub: "Inputs", intro: "An on/off setting that applies at once. No mixed state, no error.", render: function (c) {
+  var one = function (sel) { return function (st) { return choice({k: "switch", sel: sel, label: "Setting", st: st === "disabled" ? "" : st, dis: st === "disabled"}); }; };
+  return section(c, "Variants", demo(cell("off", choice({k: "switch"})) + cell("on", choice({k: "switch", sel: true})))) +
+    section(c, "Sizes", demo(["s", "m"].map(function (s) { return cell(s, choice({k: "switch", s: s, sel: true})); }).join(""))) +
+    section(c, "States", matrix(STATES, [["off", STATES.map(one(false))], ["on", STATES.map(one(true))]])) +
+    section(c, "Helper text", demo(choice({k: "switch", help: "Applies as soon as you flip it"})));
+}});
+
+CHAPTERS.push({id: "text-field", title: "Text field", group: "Components", sub: "Inputs", intro: "An outlined field with label, support line, icons and affixes. It has no pressed state.", render: function (c) {
+  var states = [["enabled", {}], ["hover", {st: "hover"}], ["focus", {st: "focus"}], ["error", {err: "Enter a valid value"}], ["read-only", {ro: true, val: "Read only"}], ["disabled", {dis: true, val: "Disabled"}]];
+  return section(c, "Variants", demo(cell("default", field({ph: "Placeholder"})) + cell("multiline", field({multi: true, ph: "Several lines"})))) +
+    section(c, "Sizes", demo(["s", "m", "l"].map(function (s) { return cell(s, field({s: s, ph: "Placeholder"})); }).join(""))) +
+    section(c, "States", demo(states.map(function (r) { return cell(r[0], field(Object.assign({ph: "Placeholder", help: r[0] === "error" ? "" : "Helper text"}, r[1]))); }).join(""))) +
+    section(c, "Configurations", demo(
+      cell("leading icon", field({lead: "search", ph: "Search"})) + cell("trailing icon", field({trail: "mail", ph: "Email"})) +
+      cell("prefix", field({pre: "https://", ph: "example.com"})) + cell("suffix", field({suf: "kg", ph: "0"})) +
+      cell("required, counter", field({req: true, counter: true, help: "Up to 80 characters"}))));
+}});
+
+/* foundations: only what tokens.css really exposes */
+function foundations(c) {
+  var HUES = ["red", "orange", "amber", "yellow", "green", "teal", "cyan", "blue", "indigo", "violet", "pink", "neutral"];
+  var steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
+  var strips = HUES.filter(function (h) { return tokVal("--color-" + h + "-600"); }).map(function (h) {
+    return cell(h, '<div class="gw-strip">' + steps.map(function (n) {
+      return '<div class="t-sm" style="background:var(--color-' + h + "-" + n + ');color:var(--color-' + (n < 500 ? "neutral-900" : "neutral-50") + ')">' + n + "</div>";
+    }).join("") + "</div>");
+  }).join("");
+  var SEM = ("surface surface-level-1 surface-level-2 surface-level-3 surface-level-4 surface-level-5 scrim on-surface on-surface-muted inverse-surface on-inverse-surface outline focus-ring disabled-container on-disabled neutral-subtle-hover neutral-subtle-pressed " +
+    "primary on-primary primary-hover primary-pressed primary-container on-primary-container primary-container-hover primary-container-pressed primary-subtle-hover primary-subtle-pressed on-primary-subtle link-visited " +
+    "danger on-danger danger-hover danger-pressed danger-container on-danger-container danger-container-hover danger-container-pressed success on-success success-container on-success-container warning on-warning warning-container on-warning-container").split(" ");
+  var sem = SEM.filter(function (n) { return tokVal("--color-" + n); }).map(function (n) {
+    return '<div class="gw-sw"><i style="background:var(--color-' + n + ')"></i><span class="t-sm">' + n + "</span></div>";
+  }).join("");
+  var typo = ["sm", "md", "lg", "xl"].map(function (n) {
+    var p = "--typography-label-" + n + "-";
+    return cell("label-" + n + " - " + tokVal(p + "font-size") + " / " + tokVal(p + "line-height") + ", weight " + tokVal(p + "font-weight"), '<span class="t-' + n + '">The quick brown fox jumps over the lazy dog</span>');
+  }).join("");
+  var rounded = ["control", "overlay", "avatar"].map(function (n) {
+    return cell(n + " - " + tokVal("--rounded-" + n), '<div class="gw-box-demo" style="border-radius:var(--rounded-' + n + ')"></div>');
+  }).join("");
+  var elev = [0, 1, 2, 3, 4, 5].map(function (n) {
+    return cell("level-" + n, '<div class="gw-box-demo" style="box-shadow:var(--elevation-level-' + n + ')"></div>');
+  }).join("");
+  var bars = function (names, prop) {
+    return names.map(function (n) {
+      return cell(n + " - " + tokVal("--spacing-" + n), prop === "w" ? '<div class="gw-bar" style="width:var(--spacing-' + n + ');height:var(--spacing-xs)"></div>'
+        : prop === "h" ? '<div class="gw-bar" style="width:var(--spacing-control-xl);height:var(--spacing-' + n + ')"></div>'
+        : '<div class="gw-sqr" style="width:var(--spacing-' + n + ');height:var(--spacing-' + n + ')"></div>');
+    }).join("");
+  };
+  return section(c, "Colors", '<div class="gw-demo">' + strips + "</div>" + '<div class="gw-demo">' + sem + "</div>") +
+    section(c, "Typography", demo(typo)) + section(c, "Rounded", demo(rounded)) + section(c, "Elevation", demo(elev)) +
+    section(c, "Spacing", demo(bars(["xs", "sm", "md", "lg", "xl", "2xl"], "w")) + demo(bars(["control-xs", "control-sm", "control-md", "control-lg", "control-xl"], "h")) +
+      demo(bars(["icon-sm", "icon-md", "icon-lg", "icon-xl"], "sq")));
+}
+
+/* ---------- render ---------- */
+var chaptersEl = document.getElementById("chapters");
+chaptersEl.innerHTML = CHAPTERS.map(function (ch) {
+  var spec = ch.group === "Components" ? '<p class="gw-spec t-md">Spec: <a href="' + DOC + ch.id + '.md" target="_blank" rel="noopener">components/' + ch.id + ".md</a></p>" : "";
+  return '<section id="' + ch.id + '"><h2 class="t-xl">' + ch.title + '<a class="gw-anchor" href="#' + ch.id + '" aria-label="Link to ' + ch.title + '">#</a></h2>' +
+    '<p class="gw-intro t-md">' + ch.intro + "</p>" + spec + ch.render(ch.id) + "</section>";
+}).join("");
+
+var toc = "", lastGroup = "", lastSub = "";
+CHAPTERS.forEach(function (ch) {
+  if (ch.group !== lastGroup) { toc += (lastGroup ? "</ul>" : "") + '<p class="gw-nav-group t-lg">' + ch.group + "</p><ul>"; lastGroup = ch.group; lastSub = ""; }
+  if (ch.sub && ch.sub !== lastSub) { toc += '</ul><p class="gw-nav-sub t-sm">' + ch.sub + "</p><ul>"; lastSub = ch.sub; }
+  toc += '<li><a class="t-md" href="#' + ch.id + '">' + ch.title + "</a></li>";
+});
+document.getElementById("toc").innerHTML = toc + "</ul>";
+
+/* demo links go nowhere */
+chaptersEl.addEventListener("click", function (e) { var a = e.target.closest(".gw-demo a"); if (a) e.preventDefault(); });
+
+/* checkbox, radio, switch: keep the selected look in sync with the real input */
+var syncChoices = function () {
+  document.querySelectorAll(".gw-choice").forEach(function (l) {
+    var i = l.querySelector("input");
+    l.toggleAttribute("data-sel", i.checked || i.indeterminate);
+    if (!i.indeterminate) l.removeAttribute("data-indet");
+  });
+};
+document.querySelectorAll(".gw-choice[data-indet] input").forEach(function (i) { i.indeterminate = true; });
+document.addEventListener("change", syncChoices);
+
+/* active chapter in the menu */
+if ("IntersectionObserver" in window) {
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      document.querySelectorAll("#toc a").forEach(function (a) { a.removeAttribute("aria-current"); });
+      var a = document.querySelector('#toc a[href="#' + en.target.id + '"]');
+      if (a) a.setAttribute("aria-current", "true");
+    });
+  }, {rootMargin: "-10% 0px -80% 0px"});
+  CHAPTERS.forEach(function (ch) { io.observe(document.getElementById(ch.id)); });
+}
+
+/* tokens.css check, then dark mode switch only if the dark block exists */
+if (!tokVal("--color-primary")) {
+  document.getElementById("missing").hidden = false;
+} else {
+  var light = tokVal("--color-surface");
+  root.setAttribute("data-theme", "dark");
+  var hasDark = tokVal("--color-surface") !== light;
+  root.removeAttribute("data-theme");
+  if (hasDark) {
+    var btn = document.getElementById("mode");
+    btn.hidden = false;
+    btn.addEventListener("click", function () {
+      var dark = root.getAttribute("data-theme") !== "dark";
+      if (dark) root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
+      btn.setAttribute("aria-pressed", String(dark));
+      btn.textContent = dark ? "Light mode" : "Dark mode";
+    });
+  }
+}
+})();
+</script>
+</body>
+</html>
