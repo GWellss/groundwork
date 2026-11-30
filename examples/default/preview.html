@@ -72,7 +72,7 @@ h2:hover .gw-anchor,h3:hover .gw-anchor,.gw-anchor:focus-visible{opacity:1}
 /* ---------- demo CSS: shared ---------- */
 .gw-ic{width:var(--ic);height:var(--ic);flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .gw-ic.sw{stroke-width:2}
-[data-demo-state=focus],.gw-btn:focus-visible,.gw-link:focus-visible,.gw-chip:focus-visible{outline:var(--spacing-focus-ring-width) solid var(--color-focus-ring);outline-offset:var(--spacing-focus-ring-offset)}
+.gw-btn[data-demo-state=focus],.gw-link[data-demo-state=focus],.gw-chip[data-demo-state=focus],.gw-chip-x[data-demo-state=focus],.gw-btn:focus-visible,.gw-link:focus-visible,.gw-chip:focus-visible{outline:var(--spacing-focus-ring-width) solid var(--color-focus-ring);outline-offset:var(--spacing-focus-ring-offset)}
 @keyframes gw-turn{to{transform:rotate(1turn)}}
 
 /* ---------- demo CSS: button ---------- */
@@ -217,6 +217,215 @@ h2:hover .gw-anchor,h3:hover .gw-anchor,.gw-anchor:focus-visible{opacity:1}
 .gw-field .gw-sup{justify-content:space-between}
 .gw-field .gw-sup span{display:inline-flex;align-items:center;gap:var(--spacing-xs)}
 .gw-req{color:var(--color-on-surface)}
+/* ---------- demo CSS: shared by the overlay and layout components ---------- */
+.gw-w{width:100%;max-width:var(--spacing-dialog-max-width)}
+.gw-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gw-rf{outline-offset:var(--ro,var(--spacing-focus-ring-offset))}
+.gw-rf[data-demo-state=focus],.gw-rf:focus-visible{outline:var(--spacing-focus-ring-width) solid var(--color-focus-ring)}
+.gw-in{--ro:calc(var(--spacing-focus-ring-width) * -1)}
+.gw-o0{--ro:0px}
+.gw-panel{background:var(--pf,var(--color-surface));border:var(--spacing-border-width) solid var(--color-neutral-subtle-pressed);border-radius:var(--rounded-overlay);color:var(--color-on-surface);box-shadow:var(--pe,none)}
+.gw-panel[data-lv="2"]{--pf:var(--color-surface-level-2, var(--color-surface));--pe:var(--elevation-level-2)}
+.gw-panel[data-lv="3"]{--pf:var(--color-surface-level-3, var(--color-surface));--pe:var(--elevation-level-3)}
+@keyframes gw-slide{from{inset-inline-start:-40%}to{inset-inline-start:100%}}
+
+/* accordion */
+.gw-acc[data-size=s]{--ah:var(--spacing-control-md);--apx:var(--spacing-lg);--ic:var(--spacing-icon-md)}
+.gw-acc[data-size=m]{--ah:var(--spacing-control-lg);--apx:var(--spacing-xl);--ic:var(--spacing-icon-lg)}
+.gw-acc-i+.gw-acc-i{border-top:var(--spacing-border-width) solid var(--color-outline)}
+.gw-acc-b{display:flex;align-items:center;gap:var(--spacing-md);width:100%;min-height:var(--ah);padding:0 var(--apx);border:0;background:transparent;color:var(--color-on-surface);text-align:start;cursor:pointer}
+.gw-acc-b span{flex:1}
+.gw-acc-b[aria-expanded=true] .gw-ic{transform:rotate(180deg)}
+.gw-acc-b:where(:hover:not(:disabled)),.gw-acc-b[data-demo-state=hover]{background:var(--color-neutral-subtle-hover)}
+.gw-acc-b:where(:active:not(:disabled)),.gw-acc-b[data-demo-state=pressed]{background:var(--color-neutral-subtle-pressed)}
+.gw-acc-b:disabled{color:var(--color-on-disabled);cursor:not-allowed}
+.gw-acc-p{padding:var(--spacing-lg) var(--apx)}
+.gw-acc-p[hidden]{display:none}
+
+/* alert */
+.gw-alert{display:flex;align-items:flex-start;gap:var(--spacing-sm);width:100%;max-width:var(--spacing-dialog-max-width);padding:var(--spacing-md);background:var(--af);color:var(--ac);border:var(--spacing-border-width) solid var(--ap);border-radius:var(--rounded-overlay);--ic:var(--spacing-icon-md)}
+.gw-alert[data-layout=banner]{max-width:none;border-radius:0;border-width:0 0 var(--spacing-border-width);padding-inline:var(--spacing-xl)}
+.gw-alert[data-bare]{width:auto;align-items:center}
+.gw-alert[data-sev=info]{--af:var(--color-primary-container);--ah:var(--color-primary-container-hover);--ap:var(--color-primary-container-pressed);--ac:var(--color-on-primary-container)}
+.gw-alert[data-sev=success]{--af:var(--color-success-container);--ah:var(--color-success-container-hover);--ap:var(--color-success-container-pressed);--ac:var(--color-on-success-container)}
+.gw-alert[data-sev=warning]{--af:var(--color-warning-container);--ah:var(--color-warning-container-hover);--ap:var(--color-warning-container-pressed);--ac:var(--color-on-warning-container)}
+.gw-alert[data-sev=danger]{--af:var(--color-danger-container);--ah:var(--color-danger-container-hover);--ap:var(--color-danger-container-pressed);--ac:var(--color-on-danger-container)}
+.gw-ab{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:var(--spacing-xs)}
+.gw-ab .gw-ac{margin-top:calc(var(--spacing-sm) - var(--spacing-xs))}
+.gw-ac{display:inline-flex;align-items:center;justify-content:center;height:var(--spacing-control-xs);padding:0 var(--spacing-sm);border:0;border-radius:var(--rounded-control);background:transparent;color:inherit;text-decoration:underline;cursor:pointer}
+.gw-ac.x{width:var(--spacing-control-xs);padding:0;text-decoration:none}
+.gw-ac:where(:hover),.gw-ac[data-demo-state=hover]{background:var(--ah)}
+.gw-ac:where(:active),.gw-ac[data-demo-state=pressed]{background:var(--ap)}
+
+/* avatar */
+.gw-avatar{display:inline-grid;place-items:center;flex:none;overflow:hidden;width:var(--d);height:var(--d);border-radius:var(--rounded-avatar);background:var(--color-neutral-subtle-pressed);color:var(--color-on-surface)}
+.gw-avatar[data-size=xs]{--d:var(--spacing-icon-lg);--ic:var(--spacing-icon-sm)}
+.gw-avatar[data-size=s]{--d:var(--spacing-control-sm);--ic:var(--spacing-icon-md)}
+.gw-avatar[data-size=m]{--d:var(--spacing-control-md);--ic:var(--spacing-icon-lg)}
+.gw-avatar[data-size=l]{--d:var(--spacing-control-xl);--ic:var(--spacing-icon-xl)}
+.gw-avatar img{width:100%;height:100%;object-fit:cover}
+
+/* card */
+.gw-card{display:block;width:var(--spacing-floating-max-width);overflow:hidden;color:var(--color-on-surface);background:var(--cbg);border:var(--spacing-border-width) solid var(--cbd);border-radius:var(--rounded-overlay);box-shadow:var(--ce,none);text-decoration:none}
+.gw-card[data-variant=outlined]{--cbg:var(--color-surface);--cbd:var(--color-neutral-subtle-pressed)}
+.gw-card[data-variant=elevated]{--cbg:var(--color-surface-level-1, var(--color-surface));--cbd:transparent;--ce:var(--elevation-level-1)}
+.gw-card[data-click]{cursor:pointer}
+.gw-card[data-click][data-variant=outlined]{--cbd:var(--color-outline)}
+.gw-card[data-click]:where(:hover:not([data-dis])),.gw-card[data-demo-state=hover]{--cbg:var(--color-neutral-subtle-hover)}
+.gw-card[data-click][data-variant=elevated]:where(:hover:not([data-dis])),.gw-card[data-variant=elevated][data-demo-state=hover]{--ce:var(--elevation-level-4)}
+.gw-card[data-click]:where(:active:not([data-dis])),.gw-card[data-demo-state=pressed]{--cbg:var(--color-neutral-subtle-pressed);--ce:var(--elevation-level-1)}
+.gw-card[data-variant=outlined][data-dis]{--cbg:transparent;--cbd:var(--color-disabled-container)}
+.gw-card[data-variant=elevated][data-dis]{--cbg:var(--color-disabled-container)}
+.gw-card[data-dis]{color:var(--color-on-disabled);cursor:not-allowed}
+.gw-card-m{height:calc(var(--spacing-control-xl) * 2);background:var(--color-neutral-subtle-pressed)}
+.gw-card-c{display:flex;flex-direction:column;gap:var(--spacing-sm);padding:var(--spacing-lg)}
+.gw-card-a{display:flex;justify-content:flex-end;gap:var(--spacing-sm);margin-top:calc(var(--spacing-lg) - var(--spacing-sm))}
+.gw-card-q{color:var(--color-on-surface-muted)}
+
+/* dialog */
+.gw-stage{display:flex;justify-content:center;width:100%;padding:var(--spacing-2xl);border-radius:var(--rounded-overlay);background:color-mix(in srgb,var(--color-scrim) 50%,transparent)}
+.gw-dlg{display:flex;flex-direction:column;width:100%;max-width:var(--dw);padding:var(--spacing-xl)}
+.gw-dlg[data-size=sm]{--dw:var(--spacing-floating-max-width)}
+.gw-dlg[data-size=md]{--dw:var(--spacing-dialog-max-width)}
+.gw-dlg-h{display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-md);margin-bottom:var(--spacing-md)}
+.gw-dlg-b{margin-bottom:var(--spacing-xl)}
+.gw-dlg-a{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--spacing-sm)}
+
+/* divider */
+.gw-div{flex:none;background:var(--dc)}
+.gw-div[data-variant=subtle]{--dc:var(--color-neutral-subtle-pressed)}
+.gw-div[data-variant=strong]{--dc:var(--color-outline)}
+.gw-div[data-o=h]{width:100%;height:var(--spacing-border-width)}
+.gw-div[data-o=v]{align-self:stretch;width:var(--spacing-border-width)}
+.gw-div[data-o=h][data-inset]{width:calc(100% - var(--spacing-lg) * 2);margin-inline:var(--spacing-lg)}
+.gw-div[data-o=v][data-inset]{margin-block:var(--spacing-lg)}
+.gw-dv-h{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-sm);width:var(--spacing-floating-max-width);color:var(--color-on-surface-muted)}
+.gw-dv-v{display:flex;align-items:center;gap:var(--spacing-lg);height:var(--spacing-control-xl);color:var(--color-on-surface-muted)}
+
+/* menu and select list */
+.gw-menu{display:flex;flex-direction:column;width:max-content;min-width:var(--spacing-menu-min-width);max-width:var(--spacing-floating-max-width);padding-block:var(--spacing-xs);overflow:hidden}
+.gw-mi{--ic:var(--spacing-icon-md);--mc:var(--color-on-surface);--mh:var(--color-on-surface);--mp:var(--color-on-surface);display:flex;align-items:center;gap:var(--spacing-sm);width:100%;min-height:var(--spacing-control-sm);padding:0 var(--spacing-md);border:0;background:transparent;color:var(--mc);text-align:start;cursor:pointer}
+.gw-mi[data-var=danger]{--mc:var(--color-danger);--mh:var(--color-danger-hover);--mp:var(--color-danger-pressed)}
+.gw-mi .lead{display:grid;place-items:center;flex:none;width:var(--ic);height:var(--ic)}
+.gw-mi .lbl{flex:1;padding-inline-end:var(--spacing-lg)}
+.gw-mi[data-opt] .lbl{padding-inline-end:0}
+.gw-mi .sc{color:var(--color-on-surface-muted)}
+.gw-mi .dot{width:var(--spacing-sm);height:var(--spacing-sm);border-radius:var(--rounded-avatar);background:currentColor}
+.gw-mi:where(:hover:not([data-dis])),.gw-mi[data-demo-state=hover]{background:var(--color-neutral-subtle-hover);color:var(--mh)}
+.gw-mi:where(:active:not([data-dis])),.gw-mi[data-demo-state=pressed]{background:var(--color-neutral-subtle-pressed);color:var(--mp)}
+.gw-mi:where(:hover:not([data-dis]),:active:not([data-dis])) .sc,.gw-mi[data-demo-state=hover] .sc,.gw-mi[data-demo-state=pressed] .sc{color:inherit}
+.gw-mi[data-dis],.gw-mi[data-dis] .sc{color:var(--color-on-disabled);cursor:not-allowed}
+.gw-mg{padding:var(--spacing-xs) var(--spacing-md);color:var(--color-on-surface-muted)}
+.gw-sep{height:var(--spacing-border-width);margin-block:var(--spacing-xs);background:var(--color-neutral-subtle-pressed)}
+
+/* popover and tooltip (shown open, in place) */
+.gw-fl{--w:var(--spacing-md);--as:calc(var(--w) * 0.7071);--g:var(--spacing-xs);display:inline-flex;align-items:center;gap:var(--g)}
+.gw-fl[data-k=tip]{--w:var(--spacing-sm)}
+.gw-fl[data-arrow]{--g:calc(var(--spacing-xs) + var(--w) / 2)}
+.gw-fl[data-p=top]{flex-direction:column}
+.gw-fl[data-p=bottom]{flex-direction:column-reverse}
+.gw-fl[data-p=left]{flex-direction:row}
+.gw-fl[data-p=right]{flex-direction:row-reverse}
+.gw-arw{position:absolute;width:var(--as);height:var(--as);background:var(--pf);border:0 solid var(--ab)}
+.gw-fl[data-p=top] .gw-arw{inset:auto auto 0 50%;transform:translate(-50%,50%) rotate(45deg);border-width:0 var(--spacing-border-width) var(--spacing-border-width) 0}
+.gw-fl[data-p=bottom] .gw-arw{inset:0 auto auto 50%;transform:translate(-50%,-50%) rotate(45deg);border-width:var(--spacing-border-width) 0 0 var(--spacing-border-width)}
+.gw-fl[data-p=left] .gw-arw{inset:50% 0 auto auto;transform:translate(50%,-50%) rotate(45deg);border-width:var(--spacing-border-width) var(--spacing-border-width) 0 0}
+.gw-fl[data-p=right] .gw-arw{inset:50% auto auto 0;transform:translate(-50%,-50%) rotate(45deg);border-width:0 0 var(--spacing-border-width) var(--spacing-border-width)}
+.gw-tip{position:relative;max-width:var(--spacing-tooltip-max-width);padding:var(--spacing-xs) var(--spacing-sm);border-radius:var(--rounded-overlay);background:var(--color-inverse-surface);color:var(--color-on-inverse-surface);box-shadow:var(--elevation-level-2);--pf:var(--color-inverse-surface);--ab:var(--color-inverse-surface)}
+.gw-pop{position:relative;display:flex;flex-direction:column;max-width:var(--spacing-floating-max-width);padding:var(--spacing-md);--ab:var(--color-neutral-subtle-pressed)}
+.gw-pop-h{display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-sm);margin-bottom:var(--spacing-xs)}
+.gw-pop-a{display:flex;justify-content:flex-end;gap:var(--spacing-sm);margin-top:var(--spacing-md)}
+
+/* progress */
+.gw-prog{--pc:var(--color-primary)}
+.gw-prog[data-variant=danger]{--pc:var(--color-danger)}
+.gw-prog-l{position:relative;width:100%;height:var(--th);overflow:hidden;border-radius:var(--rounded-avatar);background:var(--color-neutral-subtle-pressed)}
+.gw-prog-l[data-size=s]{--th:var(--spacing-xs)}
+.gw-prog-l[data-size=m]{--th:var(--spacing-sm)}
+.gw-prog-l i{position:absolute;inset-block:0;inset-inline-start:0;width:var(--v);border-radius:var(--rounded-avatar);background:var(--pc)}
+.gw-prog-l[data-ind] i{width:40%;animation:gw-slide 1.5s ease-in-out infinite}
+.gw-prog-c{display:block;width:var(--d);height:var(--d)}
+.gw-prog-c[data-size=s]{--d:var(--spacing-icon-md);--sw:var(--spacing-focus-ring-width)}
+.gw-prog-c[data-size=m]{--d:var(--spacing-control-sm);--sw:var(--spacing-xs)}
+.gw-prog-c[data-size=l]{--d:var(--spacing-control-lg);--sw:var(--spacing-xs)}
+.gw-prog-c circle{fill:none;stroke-width:var(--sw);vector-effect:non-scaling-stroke;stroke-linecap:round;stroke:var(--color-neutral-subtle-pressed)}
+.gw-prog-c .ind{stroke:var(--pc)}
+.gw-prog-c[data-ind]{animation:gw-turn 1s linear infinite}
+@media (prefers-reduced-motion:reduce){.gw-prog-c[data-ind]{animation-duration:2.75s}.gw-prog-l[data-ind] i{animation-duration:4s}}
+.gw-pw{width:var(--spacing-floating-max-width)}
+
+/* search field and select */
+.gw-field[data-size=s]{--clr:var(--spacing-icon-lg);--cic:var(--spacing-icon-sm)}
+.gw-field[data-size=m]{--clr:var(--spacing-icon-xl);--cic:var(--spacing-icon-md)}
+.gw-field[data-size=l]{--clr:var(--spacing-icon-xl);--cic:var(--spacing-icon-lg)}
+.gw-field[data-clear] .gw-box{padding-inline-end:var(--spacing-xs)}
+.gw-box input::-webkit-search-cancel-button{display:none}
+.gw-clr{--ic:var(--cic);display:grid;place-items:center;flex:none;width:var(--clr);height:var(--clr);padding:0;border:0;border-radius:var(--rounded-avatar);background:transparent;color:var(--color-on-surface);cursor:pointer}
+.gw-clr:where(:hover),.gw-clr[data-demo-state=hover]{background:var(--color-neutral-subtle-hover)}
+.gw-clr:where(:active),.gw-clr[data-demo-state=pressed]{background:var(--color-neutral-subtle-pressed)}
+.gw-sel{width:100%;text-align:start;cursor:pointer}
+.gw-sel .v,.gw-sel .ph{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gw-sel .v{color:var(--color-on-surface)}
+.gw-sel .ph{color:var(--color-on-surface-muted)}
+.gw-field[data-dis] .gw-sel .v,.gw-field[data-dis] .gw-sel .ph{color:var(--color-on-disabled)}
+.gw-field[data-dis] .gw-sel{cursor:not-allowed}
+.gw-lb{display:flex;flex-direction:column;width:var(--spacing-floating-max-width);margin-top:var(--spacing-xs);padding-block:var(--spacing-xs);overflow:hidden}
+
+/* slider */
+.gw-slider{--s0:var(--color-primary);--s1:var(--color-primary-hover);--s2:var(--color-primary-pressed);display:flex;flex-direction:column;gap:var(--spacing-xs);width:var(--spacing-floating-max-width);color:var(--color-on-surface)}
+.gw-slider[data-error]{--s0:var(--color-danger);--s1:var(--color-danger-hover);--s2:var(--color-danger-pressed)}
+.gw-slider[data-size=s]{--th:var(--spacing-icon-md);--tk:var(--spacing-xs);--rw:var(--spacing-control-xs)}
+.gw-slider[data-size=m]{--th:var(--spacing-icon-lg);--tk:var(--spacing-sm);--rw:var(--spacing-control-sm)}
+.gw-sl-top{display:flex;justify-content:space-between;gap:var(--spacing-md)}
+.gw-sl-top span:last-child{white-space:nowrap}
+.gw-sl-row{--sf:var(--s0);position:relative;height:var(--rw);cursor:pointer}
+.gw-sl-row:where(:hover){--sf:var(--s1)}
+.gw-sl-row[data-demo-state=hover]{--sf:var(--s1)}
+.gw-sl-row:where(:active),.gw-sl-row[data-demo-state=pressed]{--sf:var(--s2)}
+.gw-sl-track{position:absolute;inset-inline:calc(var(--th) / 2);top:50%;height:var(--tk);transform:translateY(-50%);border-radius:var(--rounded-avatar);background:var(--color-outline)}
+.gw-sl-fill{position:absolute;inset-block:0;inset-inline-start:calc(var(--p1) * 1%);width:calc((var(--p2) - var(--p1)) * 1%);border-radius:var(--rounded-avatar);background:var(--sf)}
+.gw-sl-thumb{position:absolute;top:50%;left:calc(var(--th) / 2 + (100% - var(--th)) * var(--p) / 100);width:var(--th);height:var(--th);transform:translate(-50%,-50%);border-radius:var(--rounded-avatar);background:var(--sf)}
+.gw-slider[data-dis] .gw-sl-row{cursor:not-allowed;--sf:var(--color-on-disabled)}
+.gw-slider[data-dis] .gw-sl-track{background:var(--color-disabled-container)}
+.gw-slider[data-size=m] .gw-sup .gw-ic{--ic:var(--spacing-icon-md)}
+.gw-slider[data-dis]{color:var(--color-on-disabled)}
+.gw-slider[data-dis] .gw-sup{color:var(--color-on-disabled)}
+
+/* tabs and segmented control */
+.gw-tabs{display:flex;overflow-x:auto;border-bottom:var(--spacing-border-width) solid var(--color-neutral-subtle-pressed)}
+.gw-tabs[data-size=s]{--th:var(--spacing-control-md);--px:var(--spacing-lg);--ic:var(--spacing-icon-md)}
+.gw-tabs[data-size=m]{--th:var(--spacing-control-lg);--px:var(--spacing-xl);--ic:var(--spacing-icon-lg)}
+.gw-tab{position:relative;display:inline-flex;align-items:center;gap:var(--spacing-sm);flex:none;height:var(--th);padding:0 var(--px);border:0;background:transparent;color:var(--color-on-surface-muted);white-space:nowrap;cursor:pointer}
+.gw-tab::after{content:"";position:absolute;inset:auto 0 0 0;height:var(--spacing-xs);background:var(--ti,transparent)}
+.gw-tab[data-sel]{color:var(--color-on-surface);--ti:var(--color-primary)}
+.gw-tab:where(:hover:not(:disabled)),.gw-tab[data-demo-state=hover]{background:var(--color-neutral-subtle-hover);color:var(--color-on-surface)}
+.gw-tab:where(:active:not(:disabled)),.gw-tab[data-demo-state=pressed]{background:var(--color-neutral-subtle-pressed);color:var(--color-on-surface)}
+.gw-tab:disabled{color:var(--color-on-disabled);cursor:not-allowed}
+.gw-tab[data-sel]:disabled{--ti:var(--color-on-disabled)}
+.gw-tabpanel{padding:var(--spacing-lg);color:var(--color-on-surface)}
+.gw-seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;height:var(--h);overflow:hidden;border:var(--spacing-border-width) solid var(--sgb,var(--color-outline));border-radius:var(--rounded-control)}
+.gw-seg[data-size=s]{--h:var(--spacing-control-sm);--px:var(--spacing-md);--gap:var(--spacing-xs);--ic:var(--spacing-icon-sm)}
+.gw-seg[data-size=m]{--h:var(--spacing-control-md);--px:var(--spacing-lg);--gap:var(--spacing-sm);--ic:var(--spacing-icon-md)}
+.gw-seg[data-dis]{--sgb:var(--color-disabled-container)}
+.gw-sg{display:inline-flex;align-items:center;justify-content:center;gap:var(--gap);padding:0 var(--px);border:0;background:transparent;color:var(--color-on-surface);white-space:nowrap;cursor:pointer}
+.gw-sg+.gw-sg{border-inline-start:var(--spacing-border-width) solid var(--sgb,var(--color-outline))}
+.gw-sg .ck{display:none}
+.gw-sg[data-sel] .ck{display:block}
+.gw-sg[data-sel] .li{display:none}
+.gw-sg:where(:hover:not(:disabled)),.gw-sg[data-demo-state=hover]{background:var(--color-neutral-subtle-hover)}
+.gw-sg:where(:active:not(:disabled)),.gw-sg[data-demo-state=pressed]{background:var(--color-neutral-subtle-pressed)}
+.gw-sg[data-sel]{background:var(--color-primary-container);color:var(--color-on-primary-container)}
+.gw-sg[data-sel]:where(:hover:not(:disabled)),.gw-sg[data-sel][data-demo-state=hover]{background:var(--color-primary-container-hover)}
+.gw-sg[data-sel]:where(:active:not(:disabled)),.gw-sg[data-sel][data-demo-state=pressed]{background:var(--color-primary-container-pressed)}
+.gw-sg:disabled{background:transparent;color:var(--color-on-disabled);cursor:not-allowed}
+.gw-sg[data-sel]:disabled{background:var(--color-disabled-container)}
+
+/* toast */
+.gw-toast{display:flex;align-items:center;gap:var(--spacing-sm);width:fit-content;max-width:var(--spacing-floating-max-width);padding:var(--spacing-md);--ic:var(--spacing-icon-md)}
+.gw-toast .msg{flex:1;margin-inline-end:calc(var(--spacing-md) - var(--spacing-sm))}
+.gw-toast[data-sev=success] .gw-ic.sev{color:var(--color-success)}
+.gw-toast[data-sev=danger] .gw-ic.sev{color:var(--color-danger)}
+.gw-stack{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-sm)}
 @media (max-width:48em){.gw-nav{position:static;width:auto;inset:auto}main{margin-inline-start:0;padding-inline:var(--spacing-lg)}}
 </style>
 </head>
@@ -420,6 +629,273 @@ CHAPTERS.push({id: "text-field", title: "Text field", group: "Components", sub: 
       cell("required, counter", field({req: true, counter: true, help: "Up to 80 characters"}))));
 }});
 
+/* ---------- more icons and builders (overlay, feedback, navigation, display) ---------- */
+Object.assign(ICON, {
+  down: '<path d="M6 9l6 6 6-6"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>',
+  ok: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>', warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+  err: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+  trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>', edit: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+  list: '<path d="M5 7h14M5 12h14M5 17h14"/>', grid: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>'
+});
+var LOREM = "Short text that explains what is shown here.";
+var PH = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23999'/%3E%3Ccircle cx='20' cy='16' r='7' fill='%23ddd'/%3E%3Cpath d='M6 40a14 14 0 0128 0z' fill='%23ddd'/%3E%3C/svg%3E";
+
+var accordion = function (o) {
+  var s = o.s || "m", id = uid();
+  return '<div class="gw-acc gw-w" data-size="' + s + '"' + (o.mode ? ' data-mode="' + o.mode + '"' : "") + ">" + o.items.map(function (it, i) {
+    var pid = id + "-" + i;
+    return '<div class="gw-acc-i"><div role="heading" aria-level="3"><button type="button" class="gw-acc-b gw-rf gw-in t-' + (s === "s" ? "md" : "lg") + '" id="' + pid + '-h" aria-expanded="' + !!it.open +
+      '" aria-controls="' + pid + '"' + stA(it.st) + (it.st === "disabled" ? " disabled" : "") + "><span>" + it.t + "</span>" + ic("down") + '</button></div><div class="gw-acc-p t-md" id="' + pid +
+      '" role="region" aria-labelledby="' + pid + '-h"' + (it.open ? "" : " hidden") + ">Panel content. The kit defines labels only: the content typography belongs to the project.</div></div>";
+  }).join("") + "</div>";
+};
+
+var alertBox = function (o) {
+  var sev = o.sev || "info", lay = o.layout || "inline";
+  var act = o.action ? '<button type="button" class="gw-ac gw-rf t-md"' + stA(o.actSt) + ">" + o.action + "</button>" : "";
+  var cl = o.close ? '<button type="button" class="gw-ac gw-rf x" aria-label="Dismiss"' + stA(o.closeSt) + ">" + ic("close") + "</button>" : "";
+  var head = '<div class="gw-alert" data-sev="' + sev + '" data-layout="' + lay + '"' + (o.bare ? " data-bare" : "") + ' role="' + (sev === "danger" || sev === "warning" ? "alert" : "status") + '">';
+  if (o.bare) return head + act + cl + "</div>";
+  return head + ic({info: "info", success: "ok", warning: "warn", danger: "err"}[sev]) + '<div class="gw-ab">' + (o.title ? '<span class="t-lg">' + o.title + "</span>" : "") +
+    '<span class="t-md">' + (o.msg || LOREM) + "</span>" + (lay === "inline" ? act : "") + "</div>" + (lay === "banner" ? act : "") + cl + "</div>";
+};
+
+var avatar = function (o) {
+  var s = o.s || "m", t = o.t || "initials", inner;
+  if (t === "image") inner = '<img src="' + PH + '" alt="">';
+  else if (t === "icon") inner = ic("user");
+  else inner = '<span class="t-' + (s === "xs" || s === "s" ? "sm" : s === "m" ? "md" : "xl") + '">' + (s === "xs" ? "A" : "AB") + "</span>";
+  return '<span class="gw-avatar" data-size="' + s + '" role="img" aria-label="Alex Brown">' + inner + "</span>";
+};
+
+var card = function (o) {
+  o = o || {};
+  var v = o.v || "outlined", dis = o.st === "disabled", tag = o.click ? "a" : "div";
+  var inner = (o.media ? '<div class="gw-card-m"></div>' : "") + '<div class="gw-card-c"><span class="t-lg">Card heading</span><span class="t-md' + (o.click ? "" : " gw-card-q") + '">' + LOREM + "</span>" +
+    (o.actions ? '<div class="gw-card-a">' + button({v: "text", s: "s", label: "Dismiss"}) + button({v: "tonal", s: "s", label: "Open"}) + "</div>" : "") + "</div>";
+  return "<" + tag + ' class="gw-card gw-rf" data-variant="' + v + '"' + (o.click ? " data-click" + (dis ? ' data-dis aria-disabled="true"' : ' href="#"') : "") + stA(o.st) + ">" + inner + "</" + tag + ">";
+};
+
+var dialog = function (o) {
+  var conf = o.v === "confirmation", sz = conf ? "sm" : (o.s || "md"), id = uid();
+  return '<div class="gw-stage"><div class="gw-panel gw-dlg" data-lv="3" data-size="' + sz + '" role="' + (conf ? "alertdialog" : "dialog") + '" aria-modal="true" aria-labelledby="' + id + '">' +
+    '<div class="gw-dlg-h"><span id="' + id + '" class="t-xl">' + (conf ? "Delete this item?" : "Dialog title") + "</span>" +
+    (o.closable ? button({v: "text", s: "s", only: true, lead: "close", label: "Close"}) : "") + "</div>" +
+    '<div class="gw-dlg-b t-md">' + (conf ? "This cannot be undone." : LOREM + " " + LOREM) + "</div>" +
+    '<div class="gw-dlg-a">' + (conf ? button({v: "outlined", label: "Cancel"}) + button({v: "danger", label: "Delete"}) : button({v: "text", label: "Cancel"}) + button({label: "Save"})) + "</div></div></div>";
+};
+
+var divider = function (o) { return '<div class="gw-div" data-variant="' + (o.v || "subtle") + '" data-o="' + (o.o || "h") + '"' + (o.inset ? " data-inset" : "") + ' aria-hidden="true"></div>'; };
+
+var menuItem = function (it) {
+  if (it.sep) return '<div class="gw-sep" role="separator"></div>';
+  if (it.group) return '<div class="gw-mg t-sm" role="presentation">' + it.group + "</div>";
+  var k = it.k || "action", lead = k === "action" ? (it.icon ? ic(it.icon) : "") : it.chk ? (k === "radio" ? '<span class="dot"></span>' : ic("check")) : "";
+  var role = k === "action" ? "menuitem" : k === "radio" ? "menuitemradio" : "menuitemcheckbox";
+  return '<button type="button" role="' + role + '" class="gw-mi gw-rf gw-in t-md"' + (it.v ? ' data-var="' + it.v + '"' : "") + (k !== "action" ? ' aria-checked="' + !!it.chk + '"' : "") +
+    (it.dis ? " data-dis aria-disabled=\"true\"" : "") + stA(it.st) + '><span class="lead">' + lead + '</span><span class="lbl">' + it.l + "</span>" + (it.sc ? '<span class="sc t-sm">' + it.sc + "</span>" : "") + "</button>";
+};
+var menu = function (items) { return '<div class="gw-panel gw-menu" data-lv="2" role="menu">' + items.map(menuItem).join("") + "</div>"; };
+
+var tip = function (p, arrow, text) {
+  return anchored("tip", p, arrow, '<span class="gw-tip t-sm" role="tooltip">' + text + (arrow ? '<span class="gw-arw" aria-hidden="true"></span>' : "") + "</span>", button({v: "outlined", s: "s", label: "Trigger"}));
+};
+var anchored = function (k, p, arrow, tipHtml, trigger) {
+  return '<div class="gw-fl" data-k="' + k + '" data-p="' + p + '"' + (arrow ? " data-arrow" : "") + ">" + tipHtml + trigger + "</div>";
+};
+var popover = function (o) {
+  var p = o.p || "bottom";
+  return anchored("pop", p, o.arrow, '<div class="gw-panel gw-pop" data-lv="2" role="dialog" aria-label="Popover">' +
+    (o.title ? '<div class="gw-pop-h"><span class="t-lg">' + o.title + "</span>" + (o.closable ? button({v: "text", s: "s", only: true, lead: "close", label: "Close"}) : "") + "</div>" : "") +
+    '<div class="t-md">' + LOREM + "</div>" + (o.actions ? '<div class="gw-pop-a">' + button({v: "text", s: "s", label: "Cancel"}) + button({s: "s", label: "Apply"}) + "</div>" : "") +
+    (o.arrow ? '<span class="gw-arw" aria-hidden="true"></span>' : "") + "</div>", button({v: "outlined", s: "s", label: "Trigger"}));
+};
+
+var progress = function (o) {
+  var t = o.t || "linear", s = o.s || "m", v = o.v || "primary", ind = o.val === undefined, lab = o.label || "Loading";
+  var a = ' role="progressbar" aria-label="' + lab + '"' + (ind ? "" : ' aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + o.val + '"');
+  if (t === "linear") return '<div class="gw-prog gw-pw" data-variant="' + v + '"><div class="gw-prog-l" data-size="' + s + '"' + (ind ? " data-ind" : "") + a + '><i style="--v:' + (ind ? 0 : o.val) + '%"></i></div></div>';
+  return '<div class="gw-prog" data-variant="' + v + '"><svg class="gw-prog-c" data-size="' + s + '"' + (ind ? " data-ind" : "") + ' viewBox="0 0 100 100"' + a + '><circle cx="50" cy="50" r="45"/><circle class="ind" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="' + (ind ? 25 : o.val) + ' 100" transform="rotate(-90 50 50)"/></svg></div>';
+};
+
+var searchField = function (o) {
+  o = o || {};
+  var s = o.s || "m", id = uid(), tv = s === "l" ? "lg" : "md", ts = s === "s" ? "sm" : "md", clear = o.val && !o.dis;
+  return '<div class="gw-field" role="search" data-size="' + s + '"' + (clear ? " data-clear" : "") + (o.dis ? " data-dis" : "") + stA(o.st) + ">" +
+    '<label for="' + id + '" class="' + (o.showLabel ? "t-" + ts : "gw-vh") + '">Search products</label><div class="gw-box">' + ic("search") +
+    '<input id="' + id + '" class="t-' + tv + '" type="search" placeholder="Search"' + (o.val ? ' value="' + o.val + '"' : "") + (o.dis ? " disabled" : "") + ">" +
+    (clear ? '<button type="button" class="gw-clr gw-rf gw-o0" aria-label="Clear search"' + stA(o.clearSt) + ">" + ic("close") + "</button>" : "") + "</div>" +
+    (o.help ? '<div class="gw-sup t-' + ts + '"><span>' + o.help + "</span></div>" : "") + "</div>";
+};
+
+var OPTS = [["Apple", "mail"], ["Banana", "mail"], ["Cherry, a longer option label that wraps onto a second line", "mail"], ["Dates", "mail"]];
+var select = function (o) {
+  o = o || {};
+  var s = o.s || "m", id = uid(), tv = s === "l" ? "lg" : "md", ts = s === "s" ? "sm" : "md";
+  var sup = o.err ? '<span style="color:var(--color-danger)">' + ic("alert") + o.err + "</span>" : o.help ? "<span>" + o.help + "</span>" : "";
+  var field = '<div class="gw-field" data-size="' + s + '"' + (o.err ? " data-error" : "") + (o.dis ? " data-dis" : "") + stA(o.open ? "hover" : o.st) + ">" +
+    '<label for="' + id + '" class="t-' + ts + '">Fruit</label><button type="button" id="' + id + '" class="gw-box gw-sel t-' + tv + '" role="combobox" aria-haspopup="listbox" aria-expanded="' + !!o.open + '"' + (o.dis ? " disabled" : "") + ">" +
+    (o.val ? '<span class="v">' + o.val + "</span>" : '<span class="ph">Choose</span>') + ic("down") + "</button>" + (sup ? '<div class="gw-sup t-' + ts + '">' + sup + "</div>" : "") + "</div>";
+  if (!o.open) return field;
+  var states = [null, "hover", null, "focus"];
+  var opts = OPTS.map(function (op, i) {
+    var sel = op[0] === o.val;
+    return '<div role="option" class="gw-mi gw-rf gw-in t-md" data-opt aria-selected="' + sel + '"' + (i === 3 ? ' data-dis aria-disabled="true"' : "") + stA(i === 3 ? null : states[i]) + '><span class="lbl">' + op[0] + '</span><span class="lead">' + (sel ? ic("check") : "") + "</span></div>";
+  }).join("");
+  return '<div class="gw-selw">' + field + '<div class="gw-panel gw-lb" data-lv="2" role="listbox">' + opts + "</div></div>";
+};
+
+var slider = function (o) {
+  o = o || {};
+  var s = o.s || "m", ts = s === "s" ? "sm" : "md", id = uid(), rng = o.range, v = o.v === undefined ? 40 : o.v, lo = o.lo === undefined ? 25 : o.lo, hi = o.hi === undefined ? 75 : o.hi;
+  var p1 = rng ? lo : 0, p2 = rng ? hi : v, dis = o.st === "disabled";
+  var th = function (p, name, st) {
+    return '<span class="gw-sl-thumb gw-rf" role="slider" tabindex="' + (dis ? -1 : 0) + '" aria-label="' + name + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"' + (dis ? ' aria-disabled="true"' : "") + stA(st) + ' style="--p:' + p + '"></span>';
+  };
+  var rowSt = o.st === "hover" || o.st === "pressed" ? stA(o.st) : "", thSt = o.st === "focus" ? "focus" : null;
+  var thumbs = rng ? th(lo, "Minimum", thSt) + th(hi, "Maximum", null) : th(v, "Volume", thSt);
+  var sup = o.err ? '<div class="gw-sup err t-' + ts + '">' + ic("alert") + "<span>" + o.err + "</span></div>" : o.help ? '<div class="gw-sup t-' + ts + '">' + o.help + "</div>" : "";
+  return '<div class="gw-slider" data-size="' + s + '"' + (o.err ? " data-error" : "") + (dis ? " data-dis" : "") + '><div class="gw-sl-top t-' + ts + '"><span id="' + id + '">' + (rng ? "Price" : "Volume") + "</span><span>" + (rng ? lo + " to " + hi : v) + "</span></div>" +
+    '<div class="gw-sl-row"' + rowSt + ' style="--p1:' + p1 + ";--p2:" + p2 + '"><div class="gw-sl-track"><div class="gw-sl-fill"></div></div>' + thumbs + "</div>" + sup + "</div>";
+};
+
+var tabs = function (o) {
+  var s = o.s || "m", id = uid();
+  var list = '<div class="gw-tabs" role="tablist" aria-label="Sections" data-size="' + s + '">' + o.items.map(function (it, i) {
+    return '<button type="button" role="tab" class="gw-tab gw-rf gw-in t-' + (s === "s" ? "md" : "lg") + '"' + (it.sel ? ' data-sel aria-selected="true"' : ' aria-selected="false"') + stA(it.st) + (it.st === "disabled" ? " disabled" : "") + ">" +
+      (it.icon ? ic(it.icon) : "") + "<span>" + it.l + "</span>" + (it.badge ? badge({t: it.badge, s: s, n: 3}) : "") + "</button>";
+  }).join("") + "</div>";
+  return list + (o.panel ? '<div class="gw-tabpanel t-md" role="tabpanel">' + LOREM + "</div>" : "");
+};
+
+var segmented = function (o) {
+  var s = o.s || "m";
+  return '<div class="gw-seg" role="group" aria-label="View" data-size="' + s + '"' + (o.dis ? " data-dis" : "") + ">" + o.items.map(function (it) {
+    return '<button type="button" class="gw-sg gw-rf gw-in t-' + (s === "s" ? "sm" : "md") + '"' + (it.sel ? " data-sel aria-pressed=\"true\"" : ' aria-pressed="false"') + stA(it.st) + (o.dis || it.dis || it.st === "disabled" ? " disabled" : "") + ">" +
+      ic("check", "ck") + (it.icon ? ic(it.icon, "li") : "") + "<span>" + it.l + "</span></button>";
+  }).join("") + "</div>";
+};
+
+var toast = function (o) {
+  var sev = o.sev || "neutral", close = o.close !== false;
+  return '<div class="gw-panel gw-toast" data-lv="3" data-sev="' + sev + '" role="' + (sev === "danger" ? "alert" : "status") + '">' + (sev === "neutral" ? "" : ic(sev === "success" ? "ok" : "err", "sev")) +
+    '<span class="msg t-md">' + (o.msg || "Changes saved.") + "</span>" + (o.action ? button({v: "text", s: "s", label: o.action}) : "") + (close ? button({v: "text", s: "s", only: true, lead: "close", label: "Close"}) : "") + "</div>";
+};
+
+/* ---------- chapters: badge (2a) and the sixteen others ---------- */
+CHAPTERS.push({id: "badge", title: "Badge", group: "Components", sub: "Display", intro: "A count, a dot or a status text. Never interactive.", render: function (c) {
+  var VS = ["primary", "danger", "neutral", "success", "warning"], none = "-";
+  var row = function (v) {
+    return [v, [badge({t: "count", v: v, s: "s"}), badge({t: "count", v: v, s: "m"}), v === "neutral" ? none : badge({t: "dot", v: v, s: "s"}), v === "neutral" ? none : badge({t: "dot", v: v, s: "m"}), badge({t: "status", v: v, s: "s", text: v}), badge({t: "status", v: v, s: "m", text: v})]];
+  };
+  return section(c, "Variants", matrix(["count s", "count m", "dot s", "dot m", "status s", "status m"], VS.map(row))) +
+    section(c, "On a host", demo(cell("count", '<span class="gw-host">' + ic("bell") + badge({s: "m", v: "danger", n: 3}) + "</span>") + cell("dot", '<span class="gw-host">' + ic("bell") + badge({t: "dot", s: "m"}) + "</span>") +
+      cell("count, 99+", '<span class="gw-host">' + ic("mail") + badge({n: "99+", v: "primary"}) + "</span>")));
+}});
+
+CHAPTERS.push({id: "accordion", title: "Accordion", group: "Components", sub: "Navigation", intro: "A stack of headers that open and close their panel. Click a header to try it.", render: function (c) {
+  var items = function (st) { return [{t: "First section", open: true}, {t: "Second section", st: st}, {t: "Third section"}]; };
+  return section(c, "Variants", demo(cell("multiple", accordion({items: items()})) + cell("single", accordion({mode: "single", items: items()})))) +
+    section(c, "Sizes", demo(["s", "m"].map(function (s) { return cell(s, accordion({s: s, items: [{t: "Section", open: true}, {t: "Section"}]})); }).join(""))) +
+    section(c, "States", demo(["hover", "pressed", "focus", "disabled"].map(function (st) { return cell(st, accordion({items: [{t: "Header", st: st}, {t: "Header"}]})); }).join("")));
+}});
+
+CHAPTERS.push({id: "alert", title: "Alert", group: "Components", sub: "Feedback", intro: "A message that stays in the page. The state of its action and close control is shown on the severity fill.", render: function (c) {
+  var SEV = ["info", "success", "warning", "danger"], ST = ["enabled", "hover", "pressed", "focus"];
+  return section(c, "Variants", demo(SEV.map(function (s) { return alertBox({sev: s, title: s.charAt(0).toUpperCase() + s.slice(1), action: "Action", close: true}); }).join(""))) +
+    section(c, "Layouts", demo(alertBox({sev: "info", layout: "banner", msg: "A banner fills the width of the page.", action: "Action", close: true}) + alertBox({msg: "Message only."}))) +
+    section(c, "States", matrix(ST, SEV.map(function (s) { return [s, ST.map(function (st) { return alertBox({sev: s, bare: true, action: "Action", close: true, actSt: st, closeSt: st}); })]; })));
+}});
+
+CHAPTERS.push({id: "avatar", title: "Avatar", group: "Components", sub: "Display", intro: "A person or an entity: picture, initials or a fallback icon. The picture is a neutral placeholder.", render: function (c) {
+  var SZ = ["xs", "s", "m", "l"];
+  return section(c, "Variants", demo(["image", "initials", "icon"].map(function (t) { return cell(t, avatar({t: t})); }).join(""))) +
+    section(c, "Sizes", matrix(SZ, [["image", SZ.map(function (s) { return avatar({s: s, t: "image"}); })], ["initials", SZ.map(function (s) { return avatar({s: s}); })], ["fallback icon", SZ.map(function (s) { return avatar({s: s, t: "icon"}); })]]));
+}});
+
+CHAPTERS.push({id: "card", title: "Card", group: "Components", sub: "Display", intro: "A container for related content. A clickable card has no actions.", render: function (c) {
+  var ST = ["enabled", "hover", "pressed", "focus", "disabled"];
+  return section(c, "Variants", demo(cell("outlined", card({media: true, actions: true})) + cell("elevated", card({v: "elevated", media: true, actions: true})))) +
+    section(c, "States", ["outlined", "elevated"].map(function (v) { return demo(ST.map(function (st) { return cell(v + ", " + st, card({v: v, click: true, st: st})); }).join("")); }).join(""));
+}});
+
+CHAPTERS.push({id: "divider", title: "Divider", group: "Components", sub: "Display", intro: "A line between two groups.", render: function (c) {
+  var h = function (v, inset) { return cell(v + (inset ? ", inset" : ""), '<div class="gw-dv-h">Above' + divider({v: v, inset: inset}) + "Below</div>"); };
+  var vv = function (v, inset) { return cell(v + (inset ? ", inset" : ""), '<div class="gw-dv-v">Left' + divider({v: v, o: "v", inset: inset}) + "Right</div>"); };
+  return section(c, "Variants", demo(h("subtle") + h("strong"))) + section(c, "Orientation", demo(h("subtle", true) + h("strong", true)) + demo(vv("subtle") + vv("strong") + vv("subtle", true)));
+}});
+
+CHAPTERS.push({id: "dialog", title: "Dialog", group: "Components", sub: "Overlays", intro: "Shown open, in place, over its scrim.", render: function (c) {
+  return section(c, "Variants", demo(cell("default, closable", dialog({closable: true})))) + section(c, "Confirmation", demo(cell("confirmation (small)", dialog({v: "confirmation"}))));
+}});
+
+CHAPTERS.push({id: "menu", title: "Menu", group: "Components", sub: "Navigation", intro: "A list of commands, shown open. Item states are forced on separate rows.", render: function (c) {
+  return section(c, "Variants", demo(cell("groups, shortcuts, danger", menu([{group: "Edit"}, {l: "Copy", icon: "mail", sc: "Ctrl+C"}, {l: "Rename", icon: "edit"}, {sep: 1}, {l: "Delete", icon: "trash", v: "danger"}])) +
+      cell("checkable items", menu([{l: "Show grid", k: "checkbox", chk: true}, {l: "Show rulers", k: "checkbox"}, {sep: 1}, {l: "Small", k: "radio"}, {l: "Large", k: "radio", chk: true}])))) +
+    section(c, "States", demo(cell("default item", menu([{l: "Enabled"}, {l: "Hover", st: "hover"}, {l: "Pressed", st: "pressed"}, {l: "Focus", st: "focus"}, {l: "Disabled", dis: true}])) +
+      cell("danger item", menu([{l: "Enabled", v: "danger"}, {l: "Hover", v: "danger", st: "hover"}, {l: "Pressed", v: "danger", st: "pressed"}, {l: "Disabled", v: "danger", dis: true}]))));
+}});
+
+CHAPTERS.push({id: "popover", title: "Popover", group: "Components", sub: "Overlays", intro: "Interactive content tied to a trigger, shown open, in place. The arrow is optional.", render: function (c) {
+  return section(c, "Variants", demo(cell("title, actions, arrow", popover({title: "Title", actions: true, arrow: true})) + cell("body only", popover({})) + cell("closable, no arrow", popover({title: "Title", closable: true, p: "top"})))) +
+    section(c, "Placement", demo(["top", "bottom", "left", "right"].map(function (p) { return cell(p, popover({p: p, arrow: true})); }).join("")));
+}});
+
+CHAPTERS.push({id: "progress", title: "Progress", group: "Components", sub: "Feedback", intro: "Linear or circular, determinate or indeterminate.", render: function (c) {
+  var cs = ["s", "m", "l"];
+  return section(c, "Variants", demo(cell("primary", progress({val: 60})) + cell("danger", progress({v: "danger", val: 60})) + cell("indeterminate", progress({})))) +
+    section(c, "Sizes", demo(cell("linear s", progress({s: "s", val: 60})) + cell("linear m", progress({s: "m", val: 60}))) +
+      demo(cs.map(function (s) { return cell("circular " + s, progress({t: "circular", s: s, val: 60})); }).join("") + cs.map(function (s) { return cell("indeterminate " + s, progress({t: "circular", s: s})); }).join("") + cell("danger", progress({t: "circular", v: "danger", val: 60}))));
+}});
+
+CHAPTERS.push({id: "search-field", title: "Search field", group: "Components", sub: "Inputs", intro: "A text field for a query. The clear button exists only while there is a value.", render: function (c) {
+  return section(c, "Variants", demo(cell("empty", searchField({})) + cell("filled", searchField({val: "Query"})) + cell("visible label", searchField({showLabel: true, help: "Helper text"})))) +
+    section(c, "Sizes", demo(["s", "m", "l"].map(function (s) { return cell(s, searchField({s: s, val: "Query"})); }).join(""))) +
+    section(c, "States", demo(cell("hover", searchField({st: "hover"})) + cell("focus", searchField({st: "focus"})) + cell("clear: hover", searchField({val: "Query", clearSt: "hover"})) +
+      cell("clear: pressed", searchField({val: "Query", clearSt: "pressed"})) + cell("clear: focus", searchField({val: "Query", clearSt: "focus"})) + cell("disabled", searchField({dis: true}))));
+}});
+
+CHAPTERS.push({id: "segmented-control", title: "Segmented control", group: "Components", sub: "Navigation", intro: "One option among two to five. The selected segment shows a check.", render: function (c) {
+  var base = function (st, onSel) { return [{l: "List", sel: true, st: onSel ? st : null}, {l: "Grid", st: onSel ? null : st}, {l: "Map"}]; };
+  var ST = ["enabled", "hover", "pressed", "focus", "disabled"];
+  return section(c, "Variants", demo(cell("label only", segmented({items: base(null, true)})) + cell("with icons", segmented({items: [{l: "List", icon: "list", sel: true}, {l: "Grid", icon: "grid"}]})))) +
+    section(c, "Sizes", demo(["s", "m"].map(function (s) { return cell(s, segmented({s: s, items: base(null, true)})); }).join(""))) +
+    section(c, "States", matrix(ST, [["selected segment", ST.map(function (st) { return segmented({items: base(st, true)}); })], ["default segment", ST.map(function (st) { return segmented({items: base(st, false)}); })]]) +
+      demo(cell("group disabled", segmented({dis: true, items: base(null, true)}))));
+}});
+
+CHAPTERS.push({id: "select", title: "Select", group: "Components", sub: "Inputs", intro: "A field that opens a list. The open list is shown in place, with a hovered, a focused and a disabled option.", render: function (c) {
+  return section(c, "Variants", demo(cell("placeholder", select({})) + cell("value", select({val: "Banana"})) + cell("open", select({open: true, val: "Banana"})))) +
+    section(c, "Sizes", demo(["s", "m", "l"].map(function (s) { return cell(s, select({s: s, val: "Banana"})); }).join(""))) +
+    section(c, "States", demo(cell("hover", select({st: "hover"})) + cell("focus", select({st: "focus"})) + cell("error", select({err: "Choose a fruit"})) + cell("disabled", select({dis: true, val: "Banana"}))));
+}});
+
+CHAPTERS.push({id: "slider", title: "Slider", group: "Components", sub: "Inputs", intro: "A value or a range along a track. Static in this preview: the thumbs are focusable, they do not drag.", render: function (c) {
+  var ST = ["enabled", "hover", "pressed", "focus", "disabled"];
+  return section(c, "Variants", demo(cell("single", slider({})) + cell("range", slider({range: true})))) +
+    section(c, "Sizes", demo(["s", "m"].map(function (s) { return cell(s, slider({s: s})); }).join(""))) +
+    section(c, "States", demo(ST.map(function (st) { return cell(st, slider({st: st})); }).join("") + cell("error", slider({err: "Pick a lower value", v: 80})) + cell("helper text", slider({help: "Hint under the track"}))));
+}});
+
+CHAPTERS.push({id: "tabs", title: "Tabs", group: "Components", sub: "Navigation", intro: "A text row over a baseline, with a bar under the selected tab. Click a tab to try it.", render: function (c) {
+  var mk = function (st, onSel) { return [{l: "Overview", sel: true, st: onSel ? st : null}, {l: "Details", st: onSel ? null : st}, {l: "History"}]; };
+  var ST = ["enabled", "hover", "pressed", "focus", "disabled"];
+  return section(c, "Variants", demo('<div class="gw-w">' + tabs({items: mk(null, true), panel: true}) + "</div>") +
+      demo('<div class="gw-w">' + tabs({items: [{l: "Inbox", icon: "mail", sel: true, badge: "count"}, {l: "Alerts", icon: "bell", badge: "dot"}, {l: "Archive", icon: "list"}]}) + "</div>")) +
+    section(c, "Sizes", demo(["s", "m"].map(function (s) { return cell(s, '<div class="gw-w">' + tabs({s: s, items: mk(null, true)}) + "</div>"); }).join(""))) +
+    section(c, "States", matrix(ST, [["selected tab", ST.map(function (st) { return tabs({items: mk(st, true).slice(0, 2)}); })], ["default tab", ST.map(function (st) { return tabs({items: mk(st, false).slice(0, 2)}); })]]));
+}});
+
+CHAPTERS.push({id: "toast", title: "Toast", group: "Components", sub: "Feedback", intro: "A short message that floats above the page, shown in place.", render: function (c) {
+  return section(c, "Variants", demo(["neutral", "success", "danger"].map(function (s) { return cell(s, toast({sev: s, msg: s === "danger" ? "Upload failed." : "Changes saved."})); }).join(""))) +
+    section(c, "Configurations", demo(cell("message only", toast({close: false})) + cell("with action", toast({action: "Undo"})) + cell("stack", '<div class="gw-stack">' + toast({}) + toast({sev: "danger", msg: "Upload failed.", action: "Retry"}) + "</div>")));
+}});
+
+CHAPTERS.push({id: "tooltip", title: "Tooltip", group: "Components", sub: "Overlays", intro: "A short description of a trigger, shown open, in place.", render: function (c) {
+  return section(c, "Variants", demo(cell("text only", tip("top", false, "Short label")) + cell("with arrow", tip("top", true, "Short label")) + cell("wraps at the maximum width", tip("top", true, "A longer description wraps onto several lines instead of growing across the screen.")))) +
+    section(c, "Placement", demo(["top", "bottom", "left", "right"].map(function (p) { return cell(p, tip(p, true, "Label")); }).join("")));
+}});
+
 /* foundations: only what tokens.css really exposes */
 function foundations(c) {
   var HUES = ["red", "orange", "amber", "yellow", "green", "teal", "cyan", "blue", "indigo", "violet", "pink", "neutral"];
@@ -459,6 +935,10 @@ function foundations(c) {
 }
 
 /* ---------- render ---------- */
+/* group order: Foundations first, then the sub-groups of Components */
+var SUBS = ["Actions", "Inputs", "Navigation", "Feedback", "Overlays", "Display"];
+var rank = function (ch) { return ch.group === "Foundations" ? -1 : SUBS.indexOf(ch.sub); };
+CHAPTERS.sort(function (a, b) { return rank(a) - rank(b); });
 var chaptersEl = document.getElementById("chapters");
 chaptersEl.innerHTML = CHAPTERS.map(function (ch) {
   var spec = ch.group === "Components" ? '<p class="gw-spec t-md">Spec: <a href="' + DOC + ch.id + '.md" target="_blank" rel="noopener">components/' + ch.id + ".md</a></p>" : "";
@@ -476,6 +956,26 @@ document.getElementById("toc").innerHTML = toc + "</ul>";
 
 /* demo links go nowhere */
 chaptersEl.addEventListener("click", function (e) { var a = e.target.closest(".gw-demo a"); if (a) e.preventDefault(); });
+
+/* accordion, tabs and segmented control: a click changes the selection */
+chaptersEl.addEventListener("click", function (e) {
+  var b = e.target.closest(".gw-acc-b");
+  if (b && !b.disabled) {
+    var open = b.getAttribute("aria-expanded") !== "true", acc = b.closest(".gw-acc");
+    var set = function (x, on) { x.setAttribute("aria-expanded", String(on)); document.getElementById(x.getAttribute("aria-controls")).hidden = !on; };
+    if (open && acc.getAttribute("data-mode") === "single") acc.querySelectorAll(".gw-acc-b").forEach(function (x) { set(x, false); });
+    set(b, open);
+    return;
+  }
+  var t = e.target.closest(".gw-tab, .gw-sg");
+  if (t && !t.disabled) {
+    var tab = t.classList.contains("gw-tab");
+    Array.prototype.forEach.call(t.parentNode.children, function (x) {
+      x.toggleAttribute("data-sel", x === t);
+      x.setAttribute(tab ? "aria-selected" : "aria-pressed", String(x === t));
+    });
+  }
+});
 
 /* checkbox, radio, switch: keep the selected look in sync with the real input */
 var syncChoices = function () {
