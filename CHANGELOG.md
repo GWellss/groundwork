@@ -10,6 +10,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `theme/preview.html`, a single demo page that reads only `tokens.css` (relative link). It has a sticky left navigation (Foundations, then Components in the groups Actions, Inputs, Navigation, Feedback, Overlays, Display) and shows the 24 components with their variants, sizes and states side by side. States are forced with `data-demo-state`, and overlays are shown open, in place. A light/dark switch appears when `tokens.css` holds the `[data-theme="dark"]` block, a banner appears when `tokens.css` is missing, and each component links to its spec.
 - The theme script copies `preview.html` next to `tokens.css` on every run (same folder as `--out` or `--css`). `examples/default/` and `examples/default-dark/` contain a copy.
+- Allo, an optional bundled font (SIL OFL 1.1, in `theme/fonts/allo/`). `--font Allo` (case-insensitive) writes an `@font-face` at the top of `tokens.css` and copies `fonts/allo/` next to it. The default font stays `system-ui`. The font license is documented in the README and `CREDITS.md`.
+
+### Fixed
+
+- `--font` with a stack such as `"Roboto Mono, ui-monospace, monospace"` was written as one quoted family name. It now accepts a stack separated by commas: families are quoted, generic names stay bare, duplicates are removed, and a consistent fallback is kept.
+
+### Changed
+
+- `examples/default/` and `examples/default-dark/` are generated with `--font Allo`.
+- The preview page applies the theme font to the whole page.
 
 ### Notes
 

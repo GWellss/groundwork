@@ -55,7 +55,7 @@ Before asking anything, find out which tools you have. Pick the highest level th
 | `success` | Which color should signal success, such as a completed or paid status? (default: `#15803D`, a green) |
 | `warning` | Which color should signal a warning, such as a status that needs attention soon? (default: `#B45309`, an amber-orange) |
 | `neutral` | Which tint should grays and backgrounds have: neutral, warm, cool, or tinted with your brand color? (default: neutral) |
-| `font` | Which font should the interface use? (default: the system UI font) |
+| `font` | Which font should the interface use? Allo is recommended: it is bundled with the kit (open license, nothing to load by hand), but it covers Latin scripts only, so choose another font if your product needs other writing systems. Any other font must be loaded by your team. You can also give a stack separated by commas. (default: the system UI font) |
 | `corners` | How rounded should corners be: sharp, soft, rounded, or pill? (default: soft) |
 | `density` | How dense should controls be: compact, default, or comfortable? (default: default) |
 | `icons` | Which icon style and library? For example outlined, filled, or rounded, from Material Symbols or Lucide. (default: outlined, Material Symbols) |
@@ -189,7 +189,14 @@ If a pair fails, never make two states identical, never move a background back t
 
 Write the tokens `label-sm`, `label-md`, `label-lg`, `label-xl`. Each carries `fontFamily` (the answer to `font`; for the system UI font, use `system-ui`), `fontSize`, `fontWeight` 500, `lineHeight`, and `letterSpacing` 0px. Line height is 1.25 times the font size, rounded to the nearest whole pixel and written in px. Font size follows density.
 
-Fallback stack: in `tokens.css`, the font family is followed by generic fallbacks, `system-ui` then `sans-serif` (a generic family is not repeated). DESIGN.md keeps the entered font alone. The kit does not load fonts: if the chosen font is not installed on the target devices, tell the user that the project must load it, otherwise the fallback is shown.
+Fallback stack: in `tokens.css`, the font family is followed by generic fallbacks, `system-ui` then `sans-serif` (a generic family is not repeated). DESIGN.md keeps the entered font as typed.
+
+Font choice, to tell the user when asking `font`:
+
+- No preference: use the system UI font (`system-ui`), the default.
+- Allo (`--font Allo`, case-insensitive): recommended. The script writes an `@font-face` at the top of `tokens.css` and copies `fonts/allo/` (the font file and its `OFL.txt` license) next to `tokens.css`. Allo covers accented Latin (French included), not Greek or Cyrillic; if the product needs other writing systems, choose another font.
+- Any other font: the script writes only the name, with no `@font-face`. The project must load the font, otherwise the fallback is shown. Tell the user so.
+- A stack separated by commas (for example `Inter, system-ui`) is accepted: families are quoted, generic names stay bare, duplicates are removed, and a consistent fallback is kept (a monospace stack keeps a monospace fallback).
 
 | Density | label-sm | label-md | label-lg | label-xl |
 |---|---|---|---|---|

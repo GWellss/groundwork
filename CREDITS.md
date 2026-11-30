@@ -32,6 +32,14 @@ Groundwork compares its decisions with these systems in `docs/rationale/` and `d
 | Smart Interface Design Patterns | Definition of the badge family (count, dot, status text). | none in the repository |
 | Lucide | Named as an alternative icon library in the questionnaire. | none in the repository |
 
+## Bundled font
+
+Groundwork is under the MIT license, except this font, which is shipped as is in `theme/fonts/allo/` (and copied next to a generated `tokens.css`, as `fonts/allo/`).
+
+| Source | What Groundwork takes from it | License | Link |
+|---|---|---|---|
+| Allo, by Josh Puckett (copyright 2026 Josh Puckett) | The optional interface font `AlloVariableFriendly.woff2` (variable, weights 100 to 900), offered by `--font Allo`. Allo is derived from Inter (copyright 2016 The Inter Project Authors). | SIL Open Font License 1.1, text in `OFL.txt` next to the font | https://github.com/joshpuckett/allo |
+
 ## Icon libraries
 
 Groundwork ships no icon files. Projects that use an icon library, for example Material Symbols (Apache-2.0), must respect its license. See `docs/implementation.md`.

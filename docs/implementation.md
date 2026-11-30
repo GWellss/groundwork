@@ -156,7 +156,7 @@ Optional. A demo page may force a state (for example to show `hover` statically)
 
 ## Fonts
 
-- Loading the fonts (text and icons) is the responsibility of the project. The kit loads nothing: `tokens.css` only names the font families.
+- Loading the fonts (text and icons) is the responsibility of the project, with one exception: Allo, the font bundled with the kit. When the theme uses it (`--font Allo`), `tokens.css` declares its `@font-face` and `fonts/allo/` sits next to `tokens.css`. For every other font, `tokens.css` only names the font families.
 - The agent tells the user which fonts to load: the family of each typography token in use, and the icon font of `## Icons`, with the weights and styles the specs use. It does not add a font file, a CDN link, or a package on its own.
 - Until the fonts are loaded, the fallback stack of the font family variable applies.
 

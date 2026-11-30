@@ -81,6 +81,12 @@ Each time it runs, the theme script copies `theme/preview.html` next to `tokens.
 
 The CSS embedded in the page is demo CSS, written only to display the tokens. It is a preview, not production code: the kit still provides no component code, which the agent writes from the specs in `components/`. Examples are in `examples/default/preview.html` and `examples/default-dark/preview.html`.
 
+### Fonts
+
+`--font` sets the interface font. Without it, the theme uses `system-ui`. It accepts one family or a stack separated by commas (for example `"Inter, system-ui"`): families are quoted, generic names stay bare, duplicates are removed, and a consistent fallback is kept.
+
+The kit bundles one font, Allo, as an option (recommended in the questionnaire, not the default). With `--font Allo` (case-insensitive), the script writes an `@font-face` at the top of `tokens.css` and copies `fonts/allo/` (`AlloVariableFriendly.woff2`, weights 100 to 900, and `OFL.txt`) next to `tokens.css`. Allo covers accented Latin, French included, but not Greek or Cyrillic. For any other font, the script writes only the name: your team must load the font. `DESIGN.md` keeps the font as typed.
+
 The options that apply the questionnaire choices are described in [theme/questionnaire.md](theme/questionnaire.md). To regenerate the examples of this repository, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## How an agent uses the kit
@@ -95,12 +101,13 @@ The options that apply the questionnaire choices are described in [theme/questio
 
 ```
 theme/        questionnaire, theme script (DESIGN.md and tokens.css, plus a copy of the preview page), palettes, preview.html (demo page)
+  fonts/allo/     the optional Allo font (woff2) and its OFL.txt license
 components/   one spec per component (24): button, chip, tooltip, divider, link, badge, avatar, progress, text-field, search-field, checkbox, radio, switch, slider, segmented-control, tabs, accordion, menu, select, popover, dialog, alert, toast, card
 docs/         glossary, conventions, implementation
 docs/rationale/  explanations of the decisions, for human contributors; not needed by agents
-examples/     generated example themes
-  default/        light theme: DESIGN.md, tokens.css, preview.html
-  default-dark/   light and dark theme: DESIGN.md, DESIGN.dark.md, tokens.css, preview.html
+examples/     example themes, generated with --font Allo
+  default/        light theme: DESIGN.md, tokens.css, preview.html, fonts/allo/
+  default-dark/   light and dark theme: DESIGN.md, DESIGN.dark.md, tokens.css, preview.html, fonts/allo/
 ```
 
 Other files at the root: [LICENSE](LICENSE), [CREDITS.md](CREDITS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md). Continuous integration is in `.github/`: it runs the script self-test and checks that the examples are up to date (both blocking), and runs the DESIGN.md lint (not blocking).
@@ -129,7 +136,7 @@ Planned, not yet available:
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party credits are in [CREDITS.md](CREDITS.md).
+MIT, see [LICENSE](LICENSE), except the Allo font in `theme/fonts/allo/` and its copies (`fonts/allo/` next to a generated `tokens.css`), which is under the SIL Open Font License 1.1 (license text in `OFL.txt`). Allo is by Josh Puckett (https://github.com/joshpuckett/allo), derived from Inter. Third-party credits are in [CREDITS.md](CREDITS.md).
 
 ## Contributing
 
