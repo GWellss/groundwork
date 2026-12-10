@@ -65,6 +65,12 @@
   --color-on-primary: #FFFFFF;
   --color-primary-hover: #0032A4;
   --color-primary-pressed: #002177;
+  --color-primary-fill: #2563EB;
+  --color-primary-fill-hover: #0032A4;
+  --color-primary-fill-pressed: #002177;
+  --color-primary-fill-border: #2563EB;
+  --color-primary-fill-border-hover: #0032A4;
+  --color-primary-fill-border-pressed: #002177;
   --color-primary-container: #F0F5FF;
   --color-on-primary-container: #0946CD;
   --color-primary-container-hover: #DCE8FF;

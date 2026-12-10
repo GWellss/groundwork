@@ -235,7 +235,7 @@ The theme must define every token below. The slider adds no token: every one is 
 
 ### Components entries (contrast checks)
 
-The text entries (`checkbox`, `checkbox-muted`, `checkbox-error`, `checkbox-focus-ring`) are those of the checkbox, unchanged. The `fill` and `thumb` have no text, but they are drawn on the surface in the primary color and must stay distinct, each state darker than the previous; they get one entry per state, using only the standard `backgroundColor` and `textColor` properties (fill-less exception of `docs/conventions.md`: the color moves, the background stays the surface).
+The text entries (`checkbox`, `checkbox-muted`, `checkbox-error`, `checkbox-focus-ring`) are those of the checkbox, unchanged. The `fill` and `thumb` have no text, but they are drawn on the surface in the primary color and must stay distinct, each state darker than the previous (a brand color kept as is near the dark end of its scale moves toward the lighter steps, see "State colors" in `docs/conventions.md`); they get one entry per state, using only the standard `backgroundColor` and `textColor` properties (fill-less exception of `docs/conventions.md`: the color moves, the background stays the surface).
 
 | Entry | backgroundColor | textColor |
 |---|---|---|

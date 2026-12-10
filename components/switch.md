@@ -71,7 +71,7 @@ None by emphasis. Two appearance groups, used as names in the `components` entri
 | Variant | Used by | Track | Intent |
 |---|---|---|---|
 | `off` | `checked` false | No fill, `{colors.outline}` border | An empty track with a visible boundary at 3:1 or more |
-| `on` | `checked` true | `{colors.primary}` fill, no border | The setting is on; fill plus thumb at the end |
+| `on` | `checked` true | `{colors.primary-fill}` fill, `{colors.primary-fill-border}` border | The setting is on; fill plus thumb at the end |
 
 ## Sizes
 
@@ -122,9 +122,11 @@ Cell vocabulary: a token reference, or `none`. The text parts and the focus ring
 
 | State | Track fill | Track border | Thumb |
 |---|---|---|---|
-| `enabled` | `{colors.primary}` | `none` | `{colors.on-primary}` |
-| `hover` | `{colors.primary-hover}` | `none` | `{colors.on-primary}` |
-| `pressed` | `{colors.primary-pressed}` | `none` | `{colors.on-primary}` |
+| `enabled` | `{colors.primary-fill}` | `{colors.primary-fill-border}` | `{colors.on-primary}` |
+| `hover` | `{colors.primary-fill-hover}` | `{colors.primary-fill-border-hover}` | `{colors.on-primary}` |
+| `pressed` | `{colors.primary-fill-pressed}` | `{colors.primary-fill-border-pressed}` | `{colors.on-primary}` |
+
+The `on` track border follows the `selected` border of the checkbox: the fill itself, or the `primary` states when the fill is below 3:1 against the surface.
 
 ### `disabled`
 
@@ -158,13 +160,13 @@ The text entries are those of the checkbox, unchanged. The thumb on the `on` tra
 
 | Entry | backgroundColor | textColor |
 |---|---|---|
-| `switch-on` | `{colors.primary}` | `{colors.on-primary}` |
-| `switch-on-hover` | `{colors.primary-hover}` | `{colors.on-primary}` |
-| `switch-on-pressed` | `{colors.primary-pressed}` | `{colors.on-primary}` |
+| `switch-on` | `{colors.primary-fill}` | `{colors.on-primary}` |
+| `switch-on-hover` | `{colors.primary-fill-hover}` | `{colors.on-primary}` |
+| `switch-on-pressed` | `{colors.primary-fill-pressed}` | `{colors.on-primary}` |
 
 ### Non-token requirement
 
-The `off` track border and the `off` thumb are `colors.outline`, which reaches 3:1 against `colors.surface` (WCAG 1.4.11): the theme script already checks it (row `outline`, see `docs/conventions.md`); no new check is needed. The `on` track is `{colors.primary}`, at 4.5:1 or more against the surface by the State colors rule. The switch has no icon and no elevation (`level-0`).
+The `off` track border and the `off` thumb are `colors.outline`, which reaches 3:1 against `colors.surface` (WCAG 1.4.11): the theme script already checks it (row `outline`, see `docs/conventions.md`); no new check is needed. The `on` track boundary (its border, or its fill when the border is the fill itself) reaches 3:1 against the surface, checked by the theme script (rows `primary-fill-border`). The switch has no icon and no elevation (`level-0`).
 
 ## Accessibility
 

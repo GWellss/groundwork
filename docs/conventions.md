@@ -37,6 +37,30 @@ Consequence of the scale end: for brand and danger, if default is step `700` or 
 
 Example (illustrative): white on `blue-500` gives 3.68:1, which fails, and `500` is not a solid step anyway. Default is therefore `blue-600`, hover `blue-800`, and pressed `blue-900` (capped at the last step).
 
+For the brand, this rule gives `primary` and its states, the accent: text and shapes drawn on the surface (links, outlined and text buttons, slider, progress, tab indicator, `dot` badge) and the focus ring. The brand color entered by the user comes first: when it and its two states reach 4.5:1 on the surface (in dark mode, on every surface level), it is the accent itself, at any step, and its states follow the table of option 1 of "Brand fill" below (light: plus 2 and plus 4 steps up to `600`, `800` and `900` from `700`, `700` and `600` from `800`, `800` and `700` from `900`; dark, mirrored). The states stay distinct and each is checked at 4.5:1; near an end of the scale they move back toward the middle, the one exception to "each state darker" for fill-less components. Otherwise the search above applies. The focus ring starts from the accent and moves away from the surface until it reaches 3:1 on every fill it meets. The solid brand fill under content follows "Brand fill" below.
+
+Visited link: `link-visited` is the first of these that reaches 4.5:1 on the surface (every surface level in dark mode) and differs from the three accent states: the step between `primary` and `primary-hover` (light, accent at `600`: `700`); `primary` at half its chroma, same lightness and hue, unless `primary` is a gray (OKLCH chroma below 0.04, where halving changes nothing visible); the nearest step of the brand scale that is not an accent state. A gray brand therefore gets a lighter or darker gray, never a copy of `primary`.
+
+### Brand fill
+
+The brand color entered by the user is used as is, at the step `b` where the scale build placed it, as the solid fill of every element that carries content on a brand fill: the filled button (floating included), the selected checkbox, radio button and switch, and the `count` and `status` badges. Tokens: `primary-fill`, `primary-fill-hover`, `primary-fill-pressed`, with `on-primary` on all three. The chip and the segmented control select with a tonal fill and do not use it.
+
+Two options are tried in this order. An option holds only if its content reaches 4.5:1 on its three states.
+
+| Mode | Option | Content | Hover and pressed |
+|---|---|---|---|
+| light | 1, color dark for the mode | white | `b` up to `600`: plus 2 and plus 4 steps, stopped at `900`; `700`: `800`, `900`; `800`: `700`, `600`; `900`: `800`, `700` |
+| light | 2, color pale for the mode | first of `700`, `800`, `900` reaching 4.5:1 on the three states | `b` plus 1 and plus 2 steps |
+| dark | 1, color bright for the mode | step `900` | `b` minus 1 and minus 2 steps; `100`: `200`, `300`; `50`: `100`, `200` |
+| dark | 2, color dark for the mode | first of `200`, `100`, `50` reaching 4.5:1 on the three states | `b` minus 1 and minus 2 steps |
+
+- With a brand at step `600`, option 1 gives exactly `primary`, `primary-hover` and `primary-pressed` with white content.
+- States stay distinct. They move away from the content, as in "State changes", except next to the end of the scale where the content sits: there they move back toward the middle (lighter from `800` in light mode, darker from `100` in dark mode), because two further steps do not exist.
+- The fill may be any step, `intermediate` steps included: the 4.5:1 check of its content on each state replaces the family rule for this fill only.
+- Fallback: when neither option holds, the fill takes the `primary` steps with white content (light) or step `900` (dark), the rule used before the brand fill existed, and the theme script says why in its report.
+- Border: the selected checkbox, radio button and switch draw their reserved border in `primary-fill-border`, `primary-fill-border-hover` and `primary-fill-border-pressed`. These are the fill itself when every fill state reaches 3:1 against the surface (in dark mode, against every surface level), so no border shows; otherwise they are `primary`, `primary-hover` and `primary-pressed`, which reach 3:1 or more (WCAG 1.4.11: the fill of these controls is the indicator of their state). Typical cases: a pale yellow in light mode, a near black in dark mode. Buttons and badges never get this border: their text identifies them, and WCAG 1.4.11 does not require the boundary of a control that has visible content.
+- A brand fill close to the surface (option 2) looks like the tonal fill: the theme script and the questionnaire tell the user, and advise the outlined button for secondary actions.
+
 ## Contrast pairs
 
 This rule applies to every pair declared in `components` by every component, present and future (button, chip, tooltip, and others). A pair is one `backgroundColor` and one `textColor`. A component without fill uses `{colors.surface}` as the background of its pair. Borders and fills that carry no text or icon are not pairs.
@@ -50,9 +74,9 @@ This classification is that of the light mode. A background is light or dark acc
 | Family | Background steps | Allowed content |
 |---|---|---|
 | `light` | `50`, `100`, `200` | Step `700`, `800`, or `900` of the same scale |
-| `light`, surface only | `{colors.surface}` | Same as `light`, or an accent token whose step comes from the State colors rule (`primary`, `primary-hover`, `primary-pressed`, `danger`, `success`, `focus-ring`), `link-visited`, the brand step right after `primary`, or `on-surface-muted`, neutral step `600` (or `700`), the quieter text of the text field |
+| `light`, surface only | `{colors.surface}` | Same as `light`, or an accent token whose step comes from the State colors rule (`primary`, `primary-hover`, `primary-pressed`, `danger`, `success`, `focus-ring`), `link-visited` (see "State colors"), or `on-surface-muted`, neutral step `600` (or `700`), the quieter text of the text field |
 | `intermediate` | `300`, `400`, `500` | none: never a background behind text or icons |
-| `solid` | `600` to `900` | An `on-*` token: white by default; a theme may choose step `50` of the same scale instead |
+| `solid` | `600` to `900` | An `on-*` token: white by default; a theme may choose step `50` of the same scale instead. The brand fill follows "Brand fill" (white, step `50`, or step `700` to `900` of its scale, on any step) |
 
 One extension covers the destructive menu item (see `components/menu.md`): `danger-hover` is allowed on `neutral-subtle-hover`, and `danger-pressed` on `neutral-subtle-pressed`, and no other accent content is allowed on a grayed fill. They are the darker steps of the State colors rule, chosen because `danger` itself reaches 4.5:1 on `{colors.surface}` only. The script checks the pairing and the 4.5:1 ratio.
 
@@ -64,7 +88,7 @@ Every focus ring is `focus-ring`, with no exception. The script checks it at 3:1
 
 The background moves first, the content follows.
 
-1. Background. Each interactive state of a variant (`enabled`, `hover`, `pressed`) has its own background, distinct from the other states, each state darker than the previous one (light mode; in dark mode each state is lighter, see Dark mode), and staying in its family.
+1. Background. Each interactive state of a variant (`enabled`, `hover`, `pressed`) has its own background, distinct from the other states, each state darker than the previous one (light mode; in dark mode each state is lighter, see Dark mode), and staying in its family. The brand fill is the one exception, near the end of its scale (see "Brand fill").
 
 | Case | enabled | hover | pressed |
 |---|---|---|---|
@@ -81,7 +105,7 @@ Surface scale: `{colors.surface}` is step `50` of the neutral scale. When the va
 
 2. Content. The content color is then computed for the new backgrounds, with the search below. It may change from one state to the next; the background never does the adjusting.
 
-3. Forbidden: two states of a variant with the same background color; lightening a background or moving it back to an earlier step to pass contrast; lowering the 4.5:1 threshold; content on an `intermediate` background.
+3. Forbidden: two states of a variant with the same background color; lightening a background or moving it back to an earlier step to pass contrast; lowering the 4.5:1 threshold; content on an `intermediate` background (the brand fill excepted, see "Brand fill").
 
 ### Content step search
 
@@ -133,7 +157,7 @@ If such exceptions multiply, stop adding rules. Check every content color agains
 
 - The DESIGN.md contrast rule (`contrast-ratio`) checks only the entries of the `components` key.
 - The kit never adds non-standard properties to `components`. It only declares standard `backgroundColor` and `textColor` entries, one per variant and active state, so the DESIGN.md lint checks contrast.
-- Non-text contrast (WCAG 1.4.11, 3:1) cannot be declared in `components`: a pair would be checked at 4.5:1, and a border property would be non-standard. The one such pair of the kit, `colors.outline` against `colors.surface` (see `components/text-field.md`), is checked by `theme/theme.py` and listed in its report; without the script, compute it by hand. It covers every part drawn in `outline`: the field border, the border of a clickable outlined card, the border of an unselected checkbox, radio button, and switch (and the off thumb), the slider track, the border and dividers of the segmented control, and the dividers of the accordion.
+- Non-text contrast (WCAG 1.4.11, 3:1) cannot be declared in `components`: a pair would be checked at 4.5:1, and a border property would be non-standard. Two such pairs are checked by `theme/theme.py` and listed in its report; without the script, compute them by hand. The first, `colors.primary-fill-border` and its states against the surface, is the boundary of the selected checkbox, radio button and switch (see "Brand fill"). The second, `colors.outline` against `colors.surface` (see `components/text-field.md`), covers every part drawn in `outline`: the field border, the border of a clickable outlined card, the border of an unselected checkbox, radio button, and switch (and the off thumb), the slider track, the border and dividers of the segmented control, and the dividers of the accordion.
 - Disabled-state pairs are never declared in `components`, because WCAG 1.4.3 exempts inactive components and the lint would otherwise flag them. The disabled token mapping stays described in the component spec, and the `on-disabled` and `disabled-container` tokens stay in the colors token contract.
 - Theme validation criterion: 0 errors and 0 `contrast-ratio` warnings. `orphaned-tokens` warnings on unused primitive palette steps are expected and tolerated; no other warning is. When the theme has a dark mode, the criterion applies to each of the two theme files, validated separately (see Dark mode).
 
@@ -166,7 +190,7 @@ The dark mode is an option of the questionnaire, never a default. The light mode
 | Family | Background | Allowed content |
 |---|---|---|
 | `dark` | The surface roles (see below), and steps `700` to `900` of a scale (the three tonal container states `900`, `800`, `700`) | Step `50`, `100`, or `200` of the same scale, or `on-surface` |
-| `bright` | The accent fills of the State colors rule in dark mode | An `on-*` token: step `900` of the same scale by default |
+| `bright` | The accent fills of the State colors rule in dark mode | An `on-*` token: step `900` of the same scale by default. The brand fill follows "Brand fill" (step `900`, or `50` to `200` when it is dark, on any step) |
 | `intermediate` | Steps `300` to `600` of a scale, between the two families above | none: never a background behind text or icons |
 
 The ban on an `intermediate` background and on content on it holds in both modes.
@@ -175,16 +199,16 @@ The ban on an `intermediate` background and on content on it holds in both modes
 
 - Each state is lighter than the previous one: the background moves first and the content follows, as in "State changes". The four forbidden cases of that section hold, with the direction reversed: two states with the same background, darkening a background or moving it back to an earlier step to pass contrast, lowering the 4.5:1 threshold, content on an `intermediate` background.
 - State colors: default is the first step, searched from the lightest side of the accent range, reaching 4.5:1 against its content color and against the most unfavorable surface (see below). Hover is default minus 1 step and pressed default minus 2 steps (toward the lighter end, capped at step `50`), instead of the 2 and 4 steps of the light mode: with a default at `300`, 2 and 4 steps gave a pressed at `50`, almost white. The states move step by step, as in the Radix model. Distinct states still hold: if two states land on the same step, the color is unusable and is reported.- Fill-less components keep their surface as the background of every state, and their content color lightens from one state to the next.
-- Visited link: in dark mode `{colors.link-visited}` is the same step as `{colors.primary}` (same lightness, same contrast), desaturated: it keeps the lightness and the hue of `primary` with half of its chroma. The light mode rule, the step right after `primary`, does not hold here: in dark mode that step is the one of `primary-hover` (default minus 1), so the visited link would be confused with the hovered one. Desaturation sets it apart from `primary`, `primary-hover` and `primary-pressed`, without a second hue.
+- Visited link: the rule of "State colors" applies. In dark mode the accent states move one step at a time, so no step lies between `primary` and `primary-hover`: a colored accent gives `primary` desaturated (same lightness and contrast, half of its chroma), and a gray accent the nearest step that is not a state.
 - Content step search: test the content steps from the darkest to the lightest of the allowed set (`200`, then `100`, then `50`), keep the first reaching 4.5:1 against every background of the set. The lightest background of the set decides. At the scale end there is no further step: the pair fails and is reported, as in "Content step search".
 
 ### Brand color
 
 The brand color is never modified without the user's agreement.
 
-1. If the brand color reaches the contrast required in dark mode on `{colors.surface-level-5}` and its step is at least `300`, it is kept as is. Below `300`, hover and pressed would have no lighter step left (for example a very bright yellow gets a proposal).
-2. Otherwise the kit proposes the nearest step of the brand palette that passes, with its measured ratio.
-3. The user accepts or refuses. On refusal, the pair is reported as failing (see "When a color cannot reach AA" in `theme/questionnaire.md`). The kit never substitutes silently.
+1. If the brand color and its two states reach 4.5:1 on every surface level, it is kept as is, as `primary` and as the brand fill, with the dark states of "Brand fill" (a pale yellow at step `100` gets `200` and `300`).
+2. Otherwise the kit proposes the nearest step of the brand palette that passes, with its measured ratio, and says what keeping the color gives.
+3. The user accepts or keeps. `accept`: the proposed step is `primary` and the brand fill, with step `900` content. `keep`: the brand color stays the brand fill, under the dark rows of "Brand fill", and the proposed step becomes `primary`, the accent of the elements without a fill. If neither option of "Brand fill" holds (a mid-tone such as the default blue), `keep` keeps the brand color everywhere and the failing pairs are reported (see "When a color cannot reach AA" in `theme/questionnaire.md`). The kit never substitutes silently.
 
 ### Surfaces and elevation
 
@@ -230,7 +254,7 @@ When the dark option is enabled, the light file `DESIGN.md` also holds `surface-
 
 ### Automatic check
 
-The theme script checks the dark file the same way as the light file, with the dark families and directions above: every `components` pair at 4.5:1, the distinct and lighter states, the families, the `outline` and focus ring pairs at 3:1, and the strict order of the surface roles (lot D2).
+The theme script checks the dark file the same way as the light file, with the dark families and directions above: every `components` pair at 4.5:1, the distinct and lighter states, the families, the `outline`, `primary-fill-border` and focus ring pairs at 3:1, and the strict order of the surface roles.
 
 ## Motion
 

@@ -127,7 +127,10 @@ Cell vocabulary: a token reference, or `none` (no fill, no border). A badge has 
 
 | Part | Fill | Content |
 |---|---|---|
-| `container` | `{colors.primary}` | `{colors.on-primary}` |
+| `container` | `{colors.primary-fill}` | `{colors.on-primary}` |
+| `dot` | `{colors.primary}` | `none` |
+
+The `count` and `status` containers carry a value, so they take the brand color as entered (`{colors.primary-fill}`, see "Brand fill" in `docs/conventions.md`). A `dot` has no content: it takes `{colors.primary}`, the brand accent at 4.5:1 or more against the surface, so it stays visible even when the brand color is pale.
 
 ### `danger`
 
@@ -166,8 +169,9 @@ The theme must define every token below. The `success` and `warning` colors are 
 | Token | Role |
 |---|---|
 | `colors.surface` | Background of the contrast check of `dot` shapes |
-| `colors.primary` | `primary` container |
+| `colors.primary-fill` | `primary` container of `count` and `status` |
 | `colors.on-primary` | `primary` value |
+| `colors.primary` | `primary` `dot` |
 | `colors.danger` | `danger` container |
 | `colors.on-danger` | `danger` value |
 | `colors.success` | `success` container (`status` only) |
@@ -203,11 +207,11 @@ The theme must define every token below. The `success` and `warning` colors are 
 
 ### Components entries (contrast checks)
 
-One entry per variant, shared by `count`, `dot`, and `status` (`success` and `warning` serve `status` only), using only the standard `backgroundColor` and `textColor` properties. The badge has no interactive state, so the entries have no state suffix. The `primary`, `danger`, `success` and `warning` fills are checked against `{colors.surface}` by the State colors rule of `docs/conventions.md`, which makes the `dot` shape visible.
+One entry per variant, shared by `count` and `status` (`success` and `warning` serve `status` only), using only the standard `backgroundColor` and `textColor` properties. The badge has no interactive state, so the entries have no state suffix. A `dot` has no content and declares no entry: the `primary` dot is `{colors.primary}` and the `danger` dot `{colors.danger}`, both at 4.5:1 or more against `{colors.surface}` by the State colors rule of `docs/conventions.md`, which makes the `dot` shape visible.
 
 | Entry | backgroundColor | textColor |
 |---|---|---|
-| `badge-primary` | `{colors.primary}` | `{colors.on-primary}` |
+| `badge-primary` | `{colors.primary-fill}` | `{colors.on-primary}` |
 | `badge-danger` | `{colors.danger}` | `{colors.on-danger}` |
 | `badge-success` | `{colors.success}` | `{colors.on-success}` |
 | `badge-warning` | `{colors.warning}` | `{colors.on-warning}` |

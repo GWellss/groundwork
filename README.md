@@ -42,7 +42,7 @@ Then write the component code from the specs in components/ and docs/implementat
 
 The agent then:
 
-1. Asks you a few questions (name, brand color, corners, density, font, icons, optional dark mode), each with a default you can accept.
+1. Introduces itself and tells you what it can do on your machine, then asks you a few questions (name, brand color, corners, density, font, icons, optional dark mode), each with a default you can accept.
 2. Generates the theme and checks the color contrast.
 3. Writes the component code in your stack, reading every value from `tokens.css`.
 

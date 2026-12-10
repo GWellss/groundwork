@@ -122,7 +122,7 @@ Cell vocabulary: a token reference, or `none`. A link has no container and no bo
 | `visited` | `{colors.link-visited}` |
 | `disabled` | `{colors.on-disabled}` |
 
-The state moves the content color, because there is no fill to move. `enabled`, `hover`, and `pressed` are each darker than the previous one. `visited` has its own color, `{colors.link-visited}`, the step of the `primary` scale right after the `primary` step. It is different from `{colors.primary}`, `{colors.primary-hover}` and `{colors.primary-pressed}`, so a visited link is recognizable by color in running text without a second hue.
+The state moves the content color, because there is no fill to move. `enabled`, `hover`, and `pressed` are each darker than the previous one, except when the brand color is kept as is near the dark end of its scale: its states then move toward the lighter steps (see "State colors" in `docs/conventions.md`). `visited` has its own color, `{colors.link-visited}`: the brand step between `{colors.primary}` and `{colors.primary-hover}`, else `{colors.primary}` with half of its chroma, else the nearest brand step that is not a state. It is different from `{colors.primary}`, `{colors.primary-hover}` and `{colors.primary-pressed}`, so a visited link is recognizable by color in running text without a second hue.
 
 ### Focus ring
 
@@ -144,7 +144,7 @@ The theme must define every token below. The link adds one token, `colors.link-v
 | `colors.primary` | `enabled` content |
 | `colors.primary-hover` | `hover` content |
 | `colors.primary-pressed` | `pressed` content |
-| `colors.link-visited` | `visited` content. Default: the `primary` scale step right after the `primary` step, reaching 4.5:1 against `colors.surface`, different from `colors.primary`, `colors.primary-hover` and `colors.primary-pressed`. In dark mode: the same step as `colors.primary`, desaturated (the lightness and hue of `primary` with half of its chroma), see Dark mode in `docs/conventions.md` |
+| `colors.link-visited` | `visited` content. Default, in both modes: the first of the brand step between `primary` and `primary-hover` (light mode with `primary` at `600`: `700`), `primary` with half of its chroma (not for a gray brand, where it would look the same), and the nearest brand step that is not a state, reaching 4.5:1 against `colors.surface` (every surface level in dark mode) and different from `colors.primary`, `colors.primary-hover` and `colors.primary-pressed`. See "State colors" in `docs/conventions.md` |
 | `colors.on-disabled` | `disabled` content |
 | `colors.focus-ring` | Focus ring |
 

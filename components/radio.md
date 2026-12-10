@@ -126,13 +126,13 @@ The text entries are those of the checkbox, unchanged. The dot adds one entry pe
 
 | Entry | backgroundColor | textColor |
 |---|---|---|
-| `radio-selected` | `{colors.primary}` | `{colors.on-primary}` |
-| `radio-selected-hover` | `{colors.primary-hover}` | `{colors.on-primary}` |
-| `radio-selected-pressed` | `{colors.primary-pressed}` | `{colors.on-primary}` |
+| `radio-selected` | `{colors.primary-fill}` | `{colors.on-primary}` |
+| `radio-selected-hover` | `{colors.primary-fill-hover}` | `{colors.on-primary}` |
+| `radio-selected-pressed` | `{colors.primary-fill-pressed}` | `{colors.on-primary}` |
 
 ### Non-token requirement
 
-The `unselected` border keeps the 3:1 requirement of the checkbox (`colors.outline` against `colors.surface`, checked by the theme script). The radio button has no icon and no elevation (`level-0`); `error-icon` is the library error glyph, as in the checkbox.
+The `unselected` border keeps the 3:1 requirement of the checkbox (`colors.outline` against `colors.surface`, checked by the theme script), and the `selected` border is `colors.primary-fill-border`, as in the checkbox. The radio button has no icon and no elevation (`level-0`); `error-icon` is the library error glyph, as in the checkbox.
 
 ## Accessibility
 

@@ -89,7 +89,7 @@ h2:hover .gw-anchor,h3:hover .gw-anchor,.gw-anchor:focus-visible{opacity:1}
 .gw-btn[data-only]{width:var(--h);padding:0}
 .gw-btn[data-only] .gw-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .gw-btn[data-full]{width:100%}
-.gw-btn[data-variant=filled]{--bg:var(--color-primary);--bgh:var(--color-primary-hover);--bgp:var(--color-primary-pressed);--fg:var(--color-on-primary);--fgh:var(--color-on-primary)}
+.gw-btn[data-variant=filled]{--bg:var(--color-primary-fill);--bgh:var(--color-primary-fill-hover);--bgp:var(--color-primary-fill-pressed);--fg:var(--color-on-primary);--fgh:var(--color-on-primary)}
 .gw-btn[data-variant=tonal]{--bg:var(--color-primary-container);--bgh:var(--color-primary-container-hover);--bgp:var(--color-primary-container-pressed);--fg:var(--color-on-primary-container);--fgh:var(--color-on-primary-container)}
 .gw-btn[data-variant=danger]{--bg:var(--color-danger);--bgh:var(--color-danger-hover);--bgp:var(--color-danger-pressed);--fg:var(--color-on-danger);--fgh:var(--color-on-danger)}
 .gw-btn[data-variant=outlined],.gw-btn[data-variant=text]{--bg:transparent;--bgh:var(--color-primary-subtle-hover);--bgp:var(--color-primary-subtle-pressed);--fg:var(--color-primary);--fgh:var(--color-on-primary-subtle)}
@@ -154,7 +154,8 @@ h2:hover .gw-anchor,h3:hover .gw-anchor,.gw-anchor:focus-visible{opacity:1}
 .gw-badge[data-type=count]{height:var(--ch);min-width:var(--ch);padding-inline:var(--spacing-xs);border-radius:var(--rounded-avatar)}
 .gw-badge[data-type=dot]{width:var(--dot);height:var(--dot);border-radius:var(--rounded-avatar)}
 .gw-badge[data-type=status]{height:var(--sh);padding-inline:var(--spacing-sm);border-radius:var(--rounded-overlay)}
-.gw-badge[data-variant=primary]{--bb:var(--color-primary);--bf:var(--color-on-primary)}
+.gw-badge[data-variant=primary]{--bb:var(--color-primary-fill);--bf:var(--color-on-primary)}
+.gw-badge[data-variant=primary][data-type=dot]{--bb:var(--color-primary)}
 .gw-badge[data-variant=danger]{--bb:var(--color-danger);--bf:var(--color-on-danger)}
 .gw-badge[data-variant=success]{--bb:var(--color-success);--bf:var(--color-on-success)}
 .gw-badge[data-variant=warning]{--bb:var(--color-warning);--bf:var(--color-on-warning)}
@@ -178,11 +179,11 @@ h2:hover .gw-anchor,h3:hover .gw-anchor,.gw-anchor:focus-visible{opacity:1}
 .gw-choice[data-kind=switch] .gw-ctl{width:var(--tw);border-radius:var(--rounded-avatar);display:block}
 .gw-choice[data-kind=switch] .gw-ctl::after{content:"";position:absolute;top:calc(var(--spacing-xs) - var(--spacing-border-width));inset-inline-start:calc(var(--spacing-xs) - var(--spacing-border-width));width:calc(var(--ic) - var(--spacing-xs) * 2);height:calc(var(--ic) - var(--spacing-xs) * 2);border-radius:var(--rounded-avatar);background:var(--cb)}
 .gw-choice[data-kind=switch][data-sel] .gw-ctl::after{background:var(--cm);transform:translateX(calc(var(--tw) - var(--ic)))}
-.gw-choice[data-sel]{--cf:var(--color-primary);--cb:transparent}
+.gw-choice[data-sel]{--cf:var(--color-primary-fill);--cb:var(--color-primary-fill-border)}
 .gw-choice:where(:hover:not([data-dis])),.gw-choice[data-demo-state=hover]:not([data-sel]){--cb:var(--color-on-surface)}
 .gw-choice:where(:active:not([data-dis])),.gw-choice[data-demo-state=pressed]:not([data-sel]){--cb:var(--color-on-surface);--cf:var(--color-neutral-subtle-hover)}
-.gw-choice[data-sel]:where(:hover:not([data-dis])),.gw-choice[data-sel][data-demo-state=hover]{--cf:var(--color-primary-hover);--cb:transparent}
-.gw-choice[data-sel]:where(:active:not([data-dis])),.gw-choice[data-sel][data-demo-state=pressed]{--cf:var(--color-primary-pressed);--cb:transparent}
+.gw-choice[data-sel]:where(:hover:not([data-dis])),.gw-choice[data-sel][data-demo-state=hover]{--cf:var(--color-primary-fill-hover);--cb:var(--color-primary-fill-border-hover)}
+.gw-choice[data-sel]:where(:active:not([data-dis])),.gw-choice[data-sel][data-demo-state=pressed]{--cf:var(--color-primary-fill-pressed);--cb:var(--color-primary-fill-border-pressed)}
 .gw-choice[data-error]:not([data-sel]){--cb:var(--color-danger)}
 .gw-choice[data-error]:not([data-sel]):where(:hover:not([data-dis])){--cb:var(--color-danger-hover)}
 .gw-choice[data-error][data-sel] .gw-ctl{box-shadow:0 0 0 var(--spacing-focus-ring-offset) var(--color-surface),0 0 0 calc(var(--spacing-focus-ring-offset) + var(--spacing-focus-ring-width)) var(--color-danger)}

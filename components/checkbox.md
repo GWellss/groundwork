@@ -87,7 +87,7 @@ The checkbox has no emphasis variants. Its colors come from two appearance group
 | Variant | Used by | Control | Intent |
 |---|---|---|---|
 | `unselected` | `unchecked` | No fill, `{colors.outline}` border | An empty box with a visible boundary at 3:1 or more |
-| `selected` | `checked` and `indeterminate` | `{colors.primary}` fill, no border | The option is on; fill plus a mark |
+| `selected` | `checked` and `indeterminate` | `{colors.primary-fill}` fill, `{colors.primary-fill-border}` border | The option is on; fill plus a mark |
 
 ## Sizes
 
@@ -151,13 +151,13 @@ Cell vocabulary: a token reference, or `none` (no fill, no border). A radio butt
 
 ### `selected`
 
-| State | Fill | Mark |
-|---|---|---|
-| `enabled` | `{colors.primary}` | `{colors.on-primary}` |
-| `hover` | `{colors.primary-hover}` | `{colors.on-primary}` |
-| `pressed` | `{colors.primary-pressed}` | `{colors.on-primary}` |
+| State | Fill | Mark | Border |
+|---|---|---|---|
+| `enabled` | `{colors.primary-fill}` | `{colors.on-primary}` | `{colors.primary-fill-border}` |
+| `hover` | `{colors.primary-fill-hover}` | `{colors.on-primary}` | `{colors.primary-fill-border-hover}` |
+| `pressed` | `{colors.primary-fill-pressed}` | `{colors.on-primary}` | `{colors.primary-fill-border-pressed}` |
 
-The `selected` border is `none` in every state (the width stays reserved).
+The `selected` border uses the reserved width. The theme sets it to the fill itself, so no border shows, or, when the fill is below 3:1 against the surface (a pale brand color in light mode, a very dark one in dark mode), to the `primary` states, so the selected box keeps a visible boundary (WCAG 1.4.11; see "Brand fill" in `docs/conventions.md`). The component draws it in every theme and never tests the value.
 
 ### `error` (`unselected` control only)
 
@@ -221,10 +221,13 @@ The theme must define every token below. The checkbox adds no token: every one i
 | `colors.on-surface` | `label`, `legend`, hover and pressed border |
 | `colors.on-surface-muted` | `helper-text`, on the surface only |
 | `colors.outline` | `unselected` border; at least 3:1 against `colors.surface` (see Non-token requirement) |
-| `colors.primary` | `selected` fill |
-| `colors.primary-hover` | `selected` fill on hover |
-| `colors.primary-pressed` | `selected` fill on pressed |
+| `colors.primary-fill` | `selected` fill: the brand color as entered |
+| `colors.primary-fill-hover` | `selected` fill on hover |
+| `colors.primary-fill-pressed` | `selected` fill on pressed |
 | `colors.on-primary` | Mark on the `selected` fill |
+| `colors.primary-fill-border` | `selected` border: the fill, or `colors.primary` when the fill is below 3:1 against the surface |
+| `colors.primary-fill-border-hover` | `selected` border on hover |
+| `colors.primary-fill-border-pressed` | `selected` border on pressed |
 | `colors.danger` | `error` border and ring, `error-icon`, `error-message` |
 | `colors.danger-hover` | `error` border and ring on hover |
 | `colors.danger-pressed` | `error` border and ring on pressed |
@@ -270,14 +273,14 @@ One entry per text color and one per `selected` state, using only the standard `
 | `checkbox-muted` | `{colors.surface}` | `{colors.on-surface-muted}` |
 | `checkbox-error` | `{colors.surface}` | `{colors.danger}` |
 | `checkbox-focus-ring` | `{colors.surface}` | `{colors.focus-ring}` |
-| `checkbox-selected` | `{colors.primary}` | `{colors.on-primary}` |
-| `checkbox-selected-hover` | `{colors.primary-hover}` | `{colors.on-primary}` |
-| `checkbox-selected-pressed` | `{colors.primary-pressed}` | `{colors.on-primary}` |
+| `checkbox-selected` | `{colors.primary-fill}` | `{colors.on-primary}` |
+| `checkbox-selected-hover` | `{colors.primary-fill-hover}` | `{colors.on-primary}` |
+| `checkbox-selected-pressed` | `{colors.primary-fill-pressed}` | `{colors.on-primary}` |
 
 ### Non-token requirement
 
 - Icon style and library come from the `## Icons` section of DESIGN.md. `check-icon` is the library checkmark, `indeterminate-icon` its minus (remove) glyph, and `error-icon` its error glyph (a circle with an exclamation mark).
-- Border contrast (WCAG 1.4.11): the `unselected` border must reach 3:1 against `{colors.surface}`. It is `colors.outline`, the pair the theme script already checks outside the lint (row `outline` of its report; see `docs/conventions.md`); no new check is needed. The `selected` fill is `{colors.primary}`, which the State colors rule keeps at 4.5:1 or more against the surface, and the `error` border and ring are `{colors.danger}`, at 4.5:1 or more against the surface by the same rule (the ring is surrounded by the surface, so it is never read against the `selected` fill; covered by `checkbox-error`). No non-standard property is added to `components`.
+- Border contrast (WCAG 1.4.11): the `unselected` border must reach 3:1 against `{colors.surface}`. It is `colors.outline`, the pair the theme script already checks outside the lint (row `outline` of its report; see `docs/conventions.md`); no new check is needed. The `selected` boundary (its border, or its fill when the border is the fill itself) reaches 3:1 against the surface: the theme script checks it (rows `primary-fill-border` of its report), and the `error` border and ring are `{colors.danger}`, at 4.5:1 or more against the surface by the same rule (the ring is surrounded by the surface, so it is never read against the `selected` fill; covered by `checkbox-error`). No non-standard property is added to `components`.
 - The checkbox has no elevation (`level-0`).
 
 ## Accessibility

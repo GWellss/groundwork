@@ -133,6 +133,7 @@ Optional. A demo page may force a state (for example to show `hover` statically)
 - The dimensions of a spec are outer dimensions: the border is included. A height of `{spacing.control-md}` is the full height, border included. This is the `box-sizing: border-box` model: height and width include the border.
 - The padding of a spec is measured inside the border: the border sits outside the padding and is part of the total height and width.
 - Every variant reserves the border width `{spacing.border-width}`, transparent when the variant has no border. All variants of one size therefore share the same outer geometry, and a state change never moves the content.
+- The selected checkbox, radio button, and switch always draw their reserved border in `--color-primary-fill-border` (`-hover`, `-pressed` for the states). The theme sets it to the fill itself when no border should show, or to the `primary` states when the brand color is too close to the surface; the code never tests the value or the mode.
 - The focus ring is drawn outside the box at `{spacing.focus-ring-offset}` and never changes the layout. Exceptions: the chip `remove-button` and the search `clear-button` (see `components/chip.md`, `components/search-field.md`), and the segments of the segmented control, the tabs, the items of the menu, and the options of the select list, whose ring is drawn inside because their container clips or scrolls (see `components/segmented-control.md`, `components/tabs.md`, `components/menu.md`, `components/select.md`).
 
 ## Target size

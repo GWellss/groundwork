@@ -29,12 +29,52 @@ Before asking anything, find out which tools you have. Pick the highest level th
 ### Level 3: no tools
 
 - Never compute a color, a contrast ratio, or a scale yourself, even approximately. Every color value comes from `theme/palettes.md`.
-- You do: ask the questions. Replace the `brand`, `danger`, `success` and `warning` questions with "Choose the range closest to your brand color" among the 14 ranges of `theme/palettes.md`. If the user gives a hex code, propose the closest range and say that the match is approximate. For the `neutral` question, map the answer to a range of `theme/palettes.md`: neutral → `gray`, warm → `warm-gray`, cool → `cool-gray`. Do not offer the "tinted with the brand color" option at this level, because no precomputed range exists for it: propose only the other three, and if the user wants a tinted gray, say that it requires Level 1 or Level 2. Take density, corners, and typography from the default tables below. Copy the precomputed steps (`default`, `hover`, `pressed`, and the other steps of the range) into the DESIGN.md. For the neutral-derived colors, use the range chosen for `neutral` (`gray`, `warm-gray`, or `cool-gray`): `on-surface` is the `on-container` row of that range (step `700`, searched against steps `50`, `100`, `200`, which are `surface`, `neutral-subtle-hover`, and `neutral-subtle-pressed`); `neutral-subtle-hover` is step `100`, `neutral-subtle-pressed` is step `200`, `inverse-surface` is step `900`, and `on-inverse-surface` is white. Name the copied scale `neutral` in the DESIGN.md. If a value needed here is missing from `theme/palettes.md`, say so to the user instead of computing it.
+- You do: ask the questions. Replace the `brand` question with "Choose the range closest to your brand color" among the 14 ranges of `theme/palettes.md`. For the `status` question, the defaults are the ranges `red` (danger), `green` (success) and `amber` (warning); the user keeps them or, for each color to change, chooses the closest range among the 14. The hex codes of the Questions table are the Level 1 and 2 values: at this level, show the user the color names (red, green, amber) and say that the exact shades come from the precomputed ranges, close to those hex codes. If the user gives a hex code, propose the closest range and say that the match is approximate. For the `neutral` question, map the answer to a range of `theme/palettes.md`: neutral → `gray`, warm → `warm-gray`, cool → `cool-gray`. Do not offer the "tinted with the brand color" option at this level, because no precomputed range exists for it: propose only the other three, and if the user wants a tinted gray, say that it requires Level 1 or Level 2. Take density, corners, and typography from the default tables below. Copy the precomputed steps (`default`, `hover`, `pressed`, and the other steps of the range) into the DESIGN.md. The brand fill of `docs/conventions.md` ("Brand fill") does not apply at this level, because the precomputed ranges do not hold the exact brand color: `primary-fill`, `primary-fill-hover` and `primary-fill-pressed` copy the `default`, `hover` and `pressed` rows, `on-primary` is white, and `primary-fill-border`, `primary-fill-border-hover` and `primary-fill-border-pressed` are `{colors.primary-fill}`, `{colors.primary-fill-hover}` and `{colors.primary-fill-pressed}`. Tell the user that buttons use the precomputed shade, and that the exact brand color is used as is only at Levels 1 and 2. For the neutral-derived colors, use the range chosen for `neutral` (`gray`, `warm-gray`, or `cool-gray`): `on-surface` is the `on-container` row of that range (step `700`, searched against steps `50`, `100`, `200`, which are `surface`, `neutral-subtle-hover`, and `neutral-subtle-pressed`); `neutral-subtle-hover` is step `100`, `neutral-subtle-pressed` is step `200`, `inverse-surface` is step `900`, and `on-inverse-surface` is white. Name the copied scale `neutral` in the DESIGN.md. If a value needed here is missing from `theme/palettes.md`, say so to the user instead of computing it.
 - Elevation: copy the default table of "Elevation" below; it needs no computation.
 - Dark mode: ask `dark` only. If the answer is yes, do not ask `dark-tint` and do not write `DESIGN.dark.md`: no dark surface or dark step can be copied without a script. Tell the user that the full dark theme requires Level 1 or Level 2, and use the dark mode blocks of `theme/palettes.md` to tell the user which accent colors will suit a dark mode. Each color range has the blocks "Dark mode (slightly-tinted)" and "Dark mode (neutral)"; the gray ranges (`gray`, `cool-gray`, `warm-gray`) have a single block "Dark mode". They give the contrasts on `surface-level-5` (rows `default`, `hover`, `pressed`, `on-default`, `on-container`, plus `outline` and `on-surface-muted` for the grays), not the values of the surfaces of each level. Copy from them, never compute, and if a value is missing there, say so. Give the activation point of "Dark mode" below.
 - `tokens.css`: no script writes it at this level. If code is to be generated, write it by copying the values of the DESIGN.md under the variable names of `docs/implementation.md`, semantic colors resolved to the hex of their step, and the font family followed by the fallback stack of "Typography" below. Copy only; never compute.
 - You delegate: the final check, to the user, with an online contrast checker such as WebAIM Contrast Checker (https://webaim.org/resources/contrastchecker/). List the key pairs to check, each with its two hex values: every `components` entry that pairs a background with a text color (including the `chip-*`, `link-*`, `badge-*`, `avatar-default`, `progress-*`, `text-field*`, `search-field-clear*`, `checkbox*`, `radio-selected*`, `switch-on*`, `slider*`, `tab*`, `accordion*`, `menu-*`, `popover`, `dialog`, `alert-*`, `toast*`, `card*` entries and `tooltip-plain`), and at least the `primary` on `surface` pair. Neutral-derived values (`on-surface`, `on-surface-muted`, `neutral-subtle-hover`, `neutral-subtle-pressed`, `inverse-surface`) come from the range chosen for `neutral`, as described in "Semantic color tokens".
 - Done when: the DESIGN.md is delivered, the list of pairs to check is given, and you have said that the contrast was copied from precomputed values and not verified in this conversation.
+
+### Welcome message
+
+Once you know your level and before the first question, send the user a welcome message. Put it in the same message as question 1, so the user does not wait for a second turn.
+
+Use the template below. Rules:
+
+- Put `← that's me` on the line of your own level, and on that line only.
+- Never announce your level as jargon: no "Level 1 path", no bare number, no word "lint". The three descriptions in the template are the only way the levels are named to the user.
+- Language: this kit is written in English, but write the message in the language of the user, as a faithful translation with the same structure and the same meaning. Never force English on the user.
+- Do not write the question count in the message from memory. Count the questions you will really ask from the `## Questions` section, for your level, minus those the user has already answered or that can be deduced. `<N>` is that count. `<N + dark>` is `<N>` plus the dark mode questions: `dark`, and `dark-tint` (not asked at Level 3). Level 3 differs from the other levels, because it replaces the color questions and does not ask `dark-tint`.
+
+Template:
+
+```
+Welcome to Groundwork! I'll help you create the theme of your design system:
+colors, corners, density, font, icons, and an optional dark mode.
+
+How I'll work depends on what I can do on this computer:
+
+  1. I can run commands          ← that's me
+     The kit's script computes your colors and checks that every text
+     stays readable on its background. Nothing to check on your side.
+
+  2. I can run code, but not commands
+     Same script, but without the extra check of the official format.
+     Your theme will still be readable.
+
+  3. I can't run anything
+     I copy colors computed in advance by the kit. You'll need to check
+     the readability yourself; I'll tell you how.
+
+Next: up to <N> short questions (<N + dark> with dark mode). Each one has a
+default: reply "ok" to accept it, or "use defaults for the rest" at any
+time to skip ahead.
+
+Question 1 of <N>: what is the name of your design system?
+```
+
+The template shows the Level 1 version. At other levels, move `← that's me` to your own line.
 
 ## Principle
 
@@ -42,7 +82,7 @@ Before asking anything, find out which tools you have. Pick the highest level th
 - Every question comes with a default value. Show it, and let the user accept it with a single word ("ok", "default").
 - Skip a question when the user already answered it, or when the answer can be deduced (for example a brand color given in the first message).
 - If the user says "use defaults for the rest", stop asking and apply the remaining defaults.
-- Never ask about anything that the derivation rules below settle. Ask 10 questions at most, or 12 if the user wants a dark mode (`dark-tint` is asked only after a yes to `dark`).
+- Never ask about anything that the derivation rules below settle. Ask 8 questions at most, or 10 with a dark mode at Levels 1 and 2 (`dark-tint` is asked only after a yes to `dark`), or 9 with a dark mode at Level 3 (`dark-tint` is not asked there). If the user answers `status` by changing some colors, ask only about the colors to change: this follow-up belongs to the `status` question and does not count as another one. These are maximums: the number announced to the user is counted as described in "Welcome message".
 - Do not mention token names to the user. Speak in design terms (color, corners, density).
 
 ## Questions
@@ -51,9 +91,7 @@ Before asking anything, find out which tools you have. Pick the highest level th
 |---|---|
 | `name` | What is the name of your design system? (default: the product name if known, otherwise "Design System") |
 | `brand` | What is your main brand color? Give a hex code or a color name. (default: `#2563EB`, a blue) |
-| `danger` | Which color should signal destructive actions such as delete? (default: `#DC2626`, a red) |
-| `success` | Which color should signal success, such as a completed or paid status? (default: `#15803D`, a green) |
-| `warning` | Which color should signal a warning, such as a status that needs attention soon? (default: `#B45309`, an amber-orange) |
+| `status` | The kit uses a red (`#DC2626`) for destructive actions and errors such as delete, a green (`#15803D`) for success such as a completed or paid status, and an amber-orange (`#B45309`) for warnings such as a status that needs attention soon. Keep these three, or change some? (default: keep all three) |
 | `neutral` | Which tint should grays and backgrounds have: neutral, warm, cool, or tinted with your brand color? (default: neutral) |
 | `font` | Which font should the interface use? Allo is recommended: it is bundled with the kit (open license, nothing to load by hand), but it covers Latin scripts only, so choose another font if your product needs other writing systems. Any other font must be loaded by your team. You can also give a stack separated by commas. (default: the system UI font) |
 | `corners` | How rounded should corners be: sharp, soft, rounded, or pill? (default: soft) |
@@ -65,10 +103,8 @@ Before asking anything, find out which tools you have. Pick the highest level th
 | Id | Default | Feeds |
 |---|---|---|
 | `name` | product name, else "Design System" | DESIGN.md `name`, Overview section |
-| `brand` | `#2563EB` | primary scale and every `primary-*` and `on-primary*` color; `focus-ring` |
-| `danger` | `#DC2626` | danger scale; `danger`, `on-danger`, `danger-hover`, `danger-pressed` |
-| `success` | `#15803D` | success scale; `success`, `on-success` |
-| `warning` | `#B45309` | warning scale; `warning`, `on-warning` |
+| `brand` | `#2563EB` | primary scale and every `primary-*` and `on-primary*` color (the brand color as entered is `primary-fill`); `focus-ring` |
+| `status` | keep all three: `danger` `#DC2626`, `success` `#15803D`, `warning` `#B45309` | three roles, kept distinct (the script options are `--danger`, `--success`, `--warning`):<br>`danger`: danger scale; `danger`, `on-danger`, `danger-hover`, `danger-pressed`<br>`success`: success scale; `success`, `on-success`<br>`warning`: warning scale; `warning`, `on-warning` |
 | `neutral` | neutral | neutral scale; `surface`, `on-surface`, `neutral-subtle-hover`, `neutral-subtle-pressed`, `inverse-surface`, `outline`, `on-surface-muted`, `disabled-container`, `on-disabled` |
 | `font` | system UI font | `fontFamily` of the typography tokens |
 | `corners` | soft | `rounded.control`, `rounded.overlay` (`rounded.avatar` is constant, see "Rounded") |
@@ -114,7 +150,7 @@ For the neutral scale, set `neutral-50` to lightness 0.99, so that the surface i
 
 ### Content colors
 
-`on-primary`, `on-danger`, and `on-inverse-surface` are white (`#FFFFFF`). The other three content colors depend on the light backgrounds they serve:
+`on-danger` and `on-inverse-surface` are white (`#FFFFFF`). `on-primary` is white or a step of the brand scale, by "Brand fill" in `docs/conventions.md` (see State colors below). The other three content colors depend on the light backgrounds they serve:
 
 - `on-primary-container`: content of the `tonal` variant and of the `selected` chip, on the backgrounds `primary-container`, `primary-container-hover`, and `primary-container-pressed` (brand steps `50`, `100`, `200`).
 - `on-primary-subtle`: content of the `outlined` and `text` variants on hover and pressed, on the backgrounds `primary-subtle-hover` and `primary-subtle-pressed` (brand steps `50` and `100`).
@@ -131,7 +167,9 @@ Two more colors come from the neutral scale and follow their own rule:
 
 ### State colors
 
-Apply the State colors rule of `docs/conventions.md` to the brand, danger, success and warning scales separately: `default` is searched from `600` to `900` against the `on-*` color and against `surface`; `hover` is `default` plus 2 steps; `pressed` is `default` plus 4 steps, stopping at `900`. Compute contrast with the WCAG 2.x relative luminance formula.
+Apply the State colors rule of `docs/conventions.md` to the brand, danger, success and warning scales separately: `default` is searched from `600` to `900` against the `on-*` color and against `surface`; `hover` is `default` plus 2 steps; `pressed` is `default` plus 4 steps, stopping at `900`. Compute contrast with the WCAG 2.x relative luminance formula. For the brand this gives `primary`, the accent of the elements without a fill under their content, with one priority: the brand color as entered is `primary` itself whenever it and its hover and pressed steps reach 4.5:1 on `surface` (states from the table of "Brand fill"; a near black keeps its exact color for links, its hover and pressed then move toward the lighter steps).
+
+Then apply "Brand fill" of `docs/conventions.md`: the brand color as entered is the fill of the filled button, the selected checkbox, radio button and switch, and the `count` and `status` badges (`primary-fill`, `-hover`, `-pressed`), with `on-primary` on it, white for a color dark enough and a dark step of the brand scale for a pale one. When no content passes on the brand color and its states, the fill falls back to the `primary` steps with white content. The selected checkbox, radio button and switch get a border in the `primary` states when the fill is below 3:1 against the surface.
 
 ### Semantic color tokens
 
@@ -140,10 +178,16 @@ Write the colors of the token contracts of the button, the chip (new colors), an
 | Token | Value |
 |---|---|
 | `surface` | `{colors.neutral-50}` |
-| `primary` | `{colors.<brand>-d}` |
-| `on-primary` | `#FFFFFF` |
-| `primary-hover` | brand scale, `default` + 2 steps |
-| `primary-pressed` | brand scale, `default` + 4 steps |
+| `primary` | `{colors.<brand>-d}`; `d` is the step of the brand color as entered when its three states pass on `surface` |
+| `on-primary` | `#FFFFFF`, or the step found by "Brand fill" (`docs/conventions.md`) for a pale brand color |
+| `primary-hover` | brand scale, `default` + 2 steps; the brand color kept as is follows the table of "Brand fill" (`700`: `800`; `800`: `700`; `900`: `800`) |
+| `primary-pressed` | brand scale, `default` + 4 steps; same table for the brand color kept as is (`700`: `900`; `800`: `600`; `900`: `700`) |
+| `primary-fill` | `{colors.<brand>-b}`, where `b` is the step of the brand color as entered; `{colors.<brand>-d}` if "Brand fill" falls back |
+| `primary-fill-hover` | brand scale, hover step of "Brand fill" |
+| `primary-fill-pressed` | brand scale, pressed step of "Brand fill" |
+| `primary-fill-border` | `{colors.primary-fill}`, or `{colors.primary}` when a fill state is below 3:1 on `surface` |
+| `primary-fill-border-hover` | `{colors.primary-fill-hover}`, or `{colors.primary-hover}` in the same case |
+| `primary-fill-border-pressed` | `{colors.primary-fill-pressed}`, or `{colors.primary-pressed}` in the same case |
 | `primary-container` | `{colors.<brand>-50}` |
 | `on-primary-container` | `{colors.<brand>-c}`, searched against `50`, `100`, `200` |
 | `primary-container-hover` | `{colors.<brand>-100}` |
@@ -181,7 +225,7 @@ Write the colors of the token contracts of the button, the chip (new colors), an
 | `warning-container-hover` | `{colors.<warning>-100}` |
 | `warning-container-pressed` | `{colors.<warning>-200}` |
 | `on-warning-container` | `{colors.<warning>-c}`, searched against `50`, `100`, `200` |
-| `link-visited` | `{colors.<brand>-v}`, where `v` is the step right after `d` (`default` is always `600`, so `700`): a step of the same scale as `primary`, distinct from `default`, `hover` (`800`) and `pressed` (`900`), reaching 4.5:1 on `surface` |
+| `link-visited` | the first that reaches 4.5:1 on `surface` and differs from `primary`, `primary-hover` and `primary-pressed`: the brand step between `default` and `hover` (`d` at `600`: `700`); `primary` with half of its chroma, unless the brand is a gray; the nearest brand step that is not a state (rule in "State colors" of `docs/conventions.md`) |
 
 If a pair fails, never make two states identical, never move a background back to an earlier step, and never lower the 4.5:1 threshold (see "Contrast pairs" in `docs/conventions.md`). Only the content step can change, within its search. If no step passes, report the pair to the user instead of forcing it, following "When a color cannot reach AA".
 
@@ -302,13 +346,16 @@ Write a `## Icons` section stating the icon style and the icon library from the 
 Applies only if the user answered yes to `dark`; otherwise nothing changes and no dark file exists. The rules are in the "Dark mode" section of `docs/conventions.md`, which takes precedence; this section only tells you how to run the option.
 
 - Surfaces: `slightly-tinted` (default) gives dark backgrounds with a weak, constant tint of the theme color; `neutral` gives pure gray. Do not describe the levels in numbers to the user: say "backgrounds get a little lighter at each elevation level".
-- Brand color: never change it without the user's agreement. A proposal is a normal, expected case, not an error: the trial showed that no usual brand color, not even the common blues, passes as is in dark mode, because it is too dark for a dark background. Say so to the user, so that the proposal does not read as a failure of their choice. If the script reports that the brand color does not pass in dark mode (exit code `2`, with a proposed palette step), show the proposal to the user in plain words, with both hex codes, and offer two choices: accept it (`--dark-brand accept`) or keep their color (`--dark-brand keep`). With `keep`, the script reports the failing pairs: relay them to the user, never hide them. Wait for the answer before running again.
+- Brand color: never change it without the user's agreement. A proposal is a normal, expected case, not an error: the trial showed that no usual brand color, not even the common blues, passes as is in dark mode as a text color, because it is too dark for a dark background. Say so to the user, so that the proposal does not read as a failure of their choice. If the script reports that the brand color does not pass in dark mode (exit code `2`, with a proposed palette step), show the proposal to the user in plain words, with both hex codes, and offer two choices, worded with what the script says keeping gives:
+  - accept the proposed shade everywhere (`--dark-brand accept`): buttons, checkboxes, links and every other brand element use it in dark mode;
+  - keep their color (`--dark-brand keep`): when the script says it can, their exact color stays the fill of buttons, checkboxes, radio buttons, switches and badges, and the proposed shade is used only for links, text buttons, sliders and the other brand elements without a fill. For example (illustrative values): "In dark mode your black #2B2B2E stays the color of your buttons, with light text; links use the lighter gray #9E9EA1 so they stay readable on the dark background." A brand color that is readable on every dark background (a pale yellow, for example) needs no question: it is kept everywhere. When the script says no text color reads on their color (a mid-tone such as the default blue), say that keeping it makes some elements hard to read, and relay the failing pairs the script then reports, never hide them.
+  Wait for the answer before running again.
 - Activation: the kit does not switch between light and dark. Tell the user that the dark mode applies under the attribute `data-theme="dark"`, which their application sets (and removes) itself. Without the attribute, the light values apply.
 - Files: `DESIGN.md` stays the light theme; `DESIGN.dark.md` holds the dark values, with the same role names. `tokens.css` gets a second block under `[data-theme="dark"]`.
 
 ## Output procedure
 
-1. Identify your level (Step 0), then ask the questions (skip those already answered).
+1. Identify your level (Step 0), send the welcome message with the first question, then ask the remaining questions (skip those already answered).
 2. Derive everything. Levels 1 and 2: the script applies the rules above; use its output instead of computing by hand. Level 3: copy from `theme/palettes.md`. If a brand, danger, success or warning color triggers the case in "When a color cannot reach AA" (script exit code `2` at Levels 1 and 2), stop and handle it before writing.
 3. Write DESIGN.md at the path given by the task. At Levels 1 and 2, check that the file produced by the script has the sections below and add any that is missing. If none is given, write `DESIGN.md` in the working directory. The YAML front matter holds `name`, `colors`, `typography`, `rounded`, `spacing`, and `components`. Below it, write the sections in this exact order:
 
@@ -331,14 +378,15 @@ The `## Icons` section may sit anywhere; place it right after Shapes.
    - Level 3: give the user the list of pairs to check with an online contrast checker (see Level 3).
 5. Fix every error and every failed pair, then validate again. Repeat until the criterion is met: Level 1, 0 lint errors and 0 `contrast-ratio` warnings; Level 2, script exit code `0`; Level 3, no iteration possible, deliver and state that the check is left to the user. `orphaned-tokens` warnings on unused palette steps are tolerated; any other warning must be fixed. Fixes follow the contrast rule of `docs/conventions.md`. After 5 runs without success, stop and give the user the remaining findings as they are.
 6. Reply to the user with a short summary of the choices, as in the template below. Mention any deviation from the defaults and any color you adjusted. At Levels 1 and 2, the script has copied `preview.html` next to `tokens.css`: tell the user they can open it to see the theme and the components, and remind them that it is a preview with demo CSS, not component code.
-7. Button color different from the entered color: when the `default` step of the brand, danger, success or warning scale is not the exact entered color, tell the user in plain words, with both hex codes. For example (illustrative values): "Your blue #3B82F6 stays in the palette, but buttons use the darker #2563EB so that white text stays readable." At Levels 1 and 2, the script prints a `Warning:` line for this case; relay it, never drop it. At Level 3, compare the entered hex with the `default` step of the chosen range.
+7. Button color different from the entered color: when the danger, success or warning `default` step, or the brand fill, is not the exact entered color, tell the user in plain words, with both hex codes. For example (illustrative values): "Your red #F87171 stays in the palette, but delete buttons use the darker #DC2626 so that white text stays readable." At Levels 1 and 2, the script prints a `Warning:` line for this case; relay it, never drop it. At Level 3, compare the entered hex with the `default` step of the chosen range.
+8. Brand color notes: at Levels 1 and 2, the script prints `Note:` lines on the brand color; relay each one in plain words. When links and other brand elements without a fill use another shade than the entered color, say so with both hex codes, for example (illustrative values): "Your yellow #FDE68A is the color of your buttons; links use the darker #826D00, because a pale yellow text would not be readable on a white background." When the brand color is pale (or, in dark mode, very dark), warn the user that filled buttons and tonal buttons will look alike, and advise the outlined button for secondary actions. When selected checkboxes, radio buttons and switches get a border, say that it keeps them visible on the background.
 
 Summary template:
 
 | Choice | Result |
 |---|---|
 | Name | the name |
-| Brand color | base hex, and the step used for buttons |
+| Brand color | base hex, used as is for buttons (or the step used instead), and the shade used for links |
 | Danger color | base hex, and the step used for buttons |
 | Grays | the tint |
 | Font | the font |
@@ -362,7 +410,7 @@ A brand, danger, success or warning color is unusable as it stands in any of the
 
 - No step from `600` to `900` of its scale reaches 4.5:1 against the `on-*` color and `surface`.
 - For the brand color, no step from `700` to `900` reaches 4.5:1 against every background of `on-primary-container` or `on-primary-subtle`.
-- For the brand and danger colors (the only ones with solid hover and pressed), the `default` step is `700` or later: hover and pressed would collapse onto the same step.
+- For the brand and danger colors (the only ones with solid hover and pressed), the `default` step is `700` or later: hover and pressed would collapse onto the same step. A brand color kept as is (its three states pass on the surface) is the exception: its states follow the table of "Brand fill" and never collapse.
 - At the `default` step, the chroma is below half of the base chroma: the color has turned muddy and no longer looks like the brand.
 
 Do this:

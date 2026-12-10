@@ -56,6 +56,12 @@ colors:
   on-primary: "#FFFFFF"
   primary-hover: "{colors.blue-800}"
   primary-pressed: "{colors.blue-900}"
+  primary-fill: "{colors.blue-600}"
+  primary-fill-hover: "{colors.blue-800}"
+  primary-fill-pressed: "{colors.blue-900}"
+  primary-fill-border: "{colors.primary-fill}"
+  primary-fill-border-hover: "{colors.primary-fill-hover}"
+  primary-fill-border-pressed: "{colors.primary-fill-pressed}"
   primary-container: "{colors.blue-50}"
   on-primary-container: "{colors.blue-700}"
   primary-container-hover: "{colors.blue-100}"
@@ -154,13 +160,13 @@ spacing:
   focus-ring-offset: 2px
 components:
   button-filled:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.primary-fill}"
     textColor: "{colors.on-primary}"
   button-filled-hover:
-    backgroundColor: "{colors.primary-hover}"
+    backgroundColor: "{colors.primary-fill-hover}"
     textColor: "{colors.on-primary}"
   button-filled-pressed:
-    backgroundColor: "{colors.primary-pressed}"
+    backgroundColor: "{colors.primary-fill-pressed}"
     textColor: "{colors.on-primary}"
   button-tonal:
     backgroundColor: "{colors.primary-container}"
@@ -250,7 +256,7 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.focus-ring}"
   badge-primary:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.primary-fill}"
     textColor: "{colors.on-primary}"
   badge-danger:
     backgroundColor: "{colors.danger}"
@@ -310,31 +316,31 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.focus-ring}"
   checkbox-selected:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.primary-fill}"
     textColor: "{colors.on-primary}"
   checkbox-selected-hover:
-    backgroundColor: "{colors.primary-hover}"
+    backgroundColor: "{colors.primary-fill-hover}"
     textColor: "{colors.on-primary}"
   checkbox-selected-pressed:
-    backgroundColor: "{colors.primary-pressed}"
+    backgroundColor: "{colors.primary-fill-pressed}"
     textColor: "{colors.on-primary}"
   radio-selected:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.primary-fill}"
     textColor: "{colors.on-primary}"
   radio-selected-hover:
-    backgroundColor: "{colors.primary-hover}"
+    backgroundColor: "{colors.primary-fill-hover}"
     textColor: "{colors.on-primary}"
   radio-selected-pressed:
-    backgroundColor: "{colors.primary-pressed}"
+    backgroundColor: "{colors.primary-fill-pressed}"
     textColor: "{colors.on-primary}"
   switch-on:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.primary-fill}"
     textColor: "{colors.on-primary}"
   switch-on-hover:
-    backgroundColor: "{colors.primary-hover}"
+    backgroundColor: "{colors.primary-fill-hover}"
     textColor: "{colors.on-primary}"
   switch-on-pressed:
-    backgroundColor: "{colors.primary-pressed}"
+    backgroundColor: "{colors.primary-fill-pressed}"
     textColor: "{colors.on-primary}"
   slider:
     backgroundColor: "{colors.surface}"
@@ -464,7 +470,7 @@ Design System is a design system theme for buttons, chips, tooltips, dividers, l
 
 ## Colors
 
-The theme has five primitive scales: `blue-50` to `blue-900` for the brand, `red-50` to `red-900` for destructive actions, `green-50` to `green-900` for success, `orange-50` to `orange-900` for warnings, and `neutral-50` to `neutral-900` for grays and backgrounds. State colors are semantic tokens that point to scale steps. The `default` step is the first step from 600 to 900 reaching 4.5:1 in the worse case between white and `{colors.surface}`; `hover` is `default` plus 2 steps and `pressed` is `default` plus 4 steps, stopped at 900. Here the `default` steps are `blue-600` (brand), `red-600` (danger), `green-600` (success) and `orange-600` (warning). Content on a filled brand, danger, success or warning color (`on-primary`, `on-danger`, `on-success`, `on-warning`) is always white. Tonal containers use steps 50, 100 and 200 (enabled, hover, pressed); `on-primary-container` and `on-primary-subtle` are the first step from 700 to 900 reaching 4.5:1 on every background they serve. The neutral chip uses `surface`, `neutral-subtle-hover` and `neutral-subtle-pressed` (neutral 50, 100, 200) with `on-surface`, found by the same search on the neutral scale. The tooltip is `inverse-surface` (neutral 900) with white `on-inverse-surface`. Links, badges, avatars and progress indicators reuse these tokens: the link moves its content color (`primary`, `primary-hover`, `primary-pressed`, then `link-visited`, the brand step just after `primary`, when visited) on the surface, the status badge adds `success` and `warning` fills, the avatar and the neutral badge use `neutral-subtle-pressed` with `on-surface`, and the progress indicator is `primary` or `danger` on the surface. The text field adds one color, `on-surface-muted` (neutral step 600, or 700 if 600 is below 4.5:1), for the placeholder, the helper text, the counter and the affixes; its value and label use `on-surface`, its error uses `danger`, and a read-only field is filled with `neutral-subtle-hover`. The field border is `outline`, kept at 3:1 or more on the surface (neutral step 500, or 600), a non-text check that the script reports and the lint cannot. The focus ring (`focus-ring`, the brand `default` step, moved to a darker step if needed) is checked the same way at 3:1 against every fill it can sit on: the surface, the neutral hover and pressed fills, and the selected container in its three states, because segments, tabs and the small round buttons draw it inside. The search field reuses the text field tokens. `on-surface-muted` is used on the surface only, never on a grayed fill, and the script refuses a theme where it equals `on-surface`. The checkbox, radio and switch select with `primary` (white mark), draw their unselected border in `outline` and reuse `danger` for errors; the slider track is `outline` and its fill and thumb are `primary`. Segmented controls reuse the chip tokens (`outline` for their border and dividers). Tabs show their selected tab with a `primary` indicator and keep the label on `on-surface` (quiet `on-surface-muted` for an unselected tab at rest, on the surface only); accordion headers use the neutral chip fills with `on-surface`. The divider has no text and declares no pair. Menus, select lists and popovers float on `surface` with a quiet `neutral-subtle-pressed` border and the `level-2` shadow, so they add no color: items and options use the neutral fills (`surface`, `neutral-subtle-hover`, `neutral-subtle-pressed`) with `on-surface`, quiet `on-surface-muted` for group titles and for a shortcut at rest (on the surface only), and a destructive item moves from `danger` to `danger-hover` and `danger-pressed` as its fill darkens. Two spacing tokens size them: `menu-min-width` and `floating-max-width`. Dialogs, toasts and cards reuse the same surface, border and neutral fills, with `level-3` for the dialog and the toast; the dialog adds one width token, `dialog-max-width`, and its scrim is `inverse-surface` at a fixed opacity. The alert adds tonal containers for `danger`, `success` and `warning` (`<role>-container`, `-hover` and `-pressed` are steps 50, 100 and 200, with `on-<role>-container`, the first step from 700 to 900 reaching 4.5:1 on all three), as `primary-container` does for the brand, which the information alert reuses. The toast icon uses `success` or `danger` on the surface. The theme has a dark mode (DESIGN.dark.md, applied under `data-theme="dark"`): `surface-level-1` to `surface-level-5` equal `surface` here and only differ in dark mode, and `scrim`, the veil behind the dialog, is `neutral-900`.
+The theme has five primitive scales: `blue-50` to `blue-900` for the brand, `red-50` to `red-900` for destructive actions, `green-50` to `green-900` for success, `orange-50` to `orange-900` for warnings, and `neutral-50` to `neutral-900` for grays and backgrounds. State colors are semantic tokens that point to scale steps. The `default` step is the first step from 600 to 900 reaching 4.5:1 in the worse case between white and `{colors.surface}`; `hover` is `default` plus 2 steps and `pressed` is `default` plus 4 steps, stopped at 900. The brand color itself is the brand `default` when it and its hover and pressed steps reach 4.5:1 on the surface (from step 700 they move one step at a time, and from 800 toward the lighter steps). Here the `default` steps are `blue-600` (brand), `red-600` (danger), `green-600` (success) and `orange-600` (warning). Content on a filled danger, success or warning color (`on-danger`, `on-success`, `on-warning`) is always white. The brand color as entered is the solid fill of the elements that carry content: the filled button, the selected checkbox, radio button and switch, and the count and status badges (`primary-fill`, `primary-fill-hover`, `primary-fill-pressed`, with `on-primary` checked at 4.5:1 on all three). Here they are `blue-600`, `blue-800` and `blue-900` with white content. `primary` and its states are the accent of the elements without a fill under their content (links, outlined and text buttons, slider, progress, tab indicator, `dot` badge). The selected checkbox, radio button and switch draw their border in `primary-fill-border` (with `-hover` and `-pressed`): the fill itself, or the `primary` states when a fill state is below 3:1 against the surface; here the fill, so no border shows. Tonal containers use steps 50, 100 and 200 (enabled, hover, pressed); `on-primary-container` and `on-primary-subtle` are the first step from 700 to 900 reaching 4.5:1 on every background they serve. The neutral chip uses `surface`, `neutral-subtle-hover` and `neutral-subtle-pressed` (neutral 50, 100, 200) with `on-surface`, found by the same search on the neutral scale. The tooltip is `inverse-surface` (neutral 900) with white `on-inverse-surface`. Links, badges, avatars and progress indicators reuse these tokens: the link moves its content color (`primary`, `primary-hover`, `primary-pressed`, then `link-visited` when visited: the brand step between `primary` and `primary-hover`, else `primary` at half its chroma, else the nearest brand step that is not a state, always at 4.5:1) on the surface, the status badge adds `success` and `warning` fills, the avatar and the neutral badge use `neutral-subtle-pressed` with `on-surface`, and the progress indicator is `primary` or `danger` on the surface. The text field adds one color, `on-surface-muted` (neutral step 600, or 700 if 600 is below 4.5:1), for the placeholder, the helper text, the counter and the affixes; its value and label use `on-surface`, its error uses `danger`, and a read-only field is filled with `neutral-subtle-hover`. The field border is `outline`, kept at 3:1 or more on the surface (neutral step 500, or 600), a non-text check that the script reports and the lint cannot. The focus ring (`focus-ring`, the brand `default` step, moved to a darker step if needed) is checked the same way at 3:1 against every fill it can sit on: the surface, the neutral hover and pressed fills, and the selected container in its three states, because segments, tabs and the small round buttons draw it inside. The search field reuses the text field tokens. `on-surface-muted` is used on the surface only, never on a grayed fill, and the script refuses a theme where it equals `on-surface`. The checkbox, radio and switch select with `primary-fill` (`on-primary` mark), draw their unselected border in `outline` and reuse `danger` for errors; the slider track is `outline` and its fill and thumb are `primary`. Segmented controls reuse the chip tokens (`outline` for their border and dividers). Tabs show their selected tab with a `primary` indicator and keep the label on `on-surface` (quiet `on-surface-muted` for an unselected tab at rest, on the surface only); accordion headers use the neutral chip fills with `on-surface`. The divider has no text and declares no pair. Menus, select lists and popovers float on `surface` with a quiet `neutral-subtle-pressed` border and the `level-2` shadow, so they add no color: items and options use the neutral fills (`surface`, `neutral-subtle-hover`, `neutral-subtle-pressed`) with `on-surface`, quiet `on-surface-muted` for group titles and for a shortcut at rest (on the surface only), and a destructive item moves from `danger` to `danger-hover` and `danger-pressed` as its fill darkens. Two spacing tokens size them: `menu-min-width` and `floating-max-width`. Dialogs, toasts and cards reuse the same surface, border and neutral fills, with `level-3` for the dialog and the toast; the dialog adds one width token, `dialog-max-width`, and its scrim is `inverse-surface` at a fixed opacity. The alert adds tonal containers for `danger`, `success` and `warning` (`<role>-container`, `-hover` and `-pressed` are steps 50, 100 and 200, with `on-<role>-container`, the first step from 700 to 900 reaching 4.5:1 on all three), as `primary-container` does for the brand, which the information alert reuses. The toast icon uses `success` or `danger` on the surface. The theme has a dark mode (DESIGN.dark.md, applied under `data-theme="dark"`): `surface-level-1` to `surface-level-5` equal `surface` here and only differ in dark mode, and `scrim`, the veil behind the dialog, is `neutral-900`.
 
 ## Typography
 

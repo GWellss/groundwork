@@ -187,11 +187,13 @@ Cell vocabulary: a token reference, or `none` (no fill, no border). Content cove
 
 | State | Container | Content | Border |
 |---|---|---|---|
-| `enabled` | `{colors.primary}` | `{colors.on-primary}` | `none` |
-| `hover` | `{colors.primary-hover}` | `{colors.on-primary}` | `none` |
-| `pressed` | `{colors.primary-pressed}` | `{colors.on-primary}` | `none` |
+| `enabled` | `{colors.primary-fill}` | `{colors.on-primary}` | `none` |
+| `hover` | `{colors.primary-fill-hover}` | `{colors.on-primary}` | `none` |
+| `pressed` | `{colors.primary-fill-pressed}` | `{colors.on-primary}` | `none` |
 | `disabled` | `{colors.disabled-container}` | `{colors.on-disabled}` | `none` |
-| `loading` | `{colors.primary}` | `{colors.on-primary}` | `none` |
+| `loading` | `{colors.primary-fill}` | `{colors.on-primary}` | `none` |
+
+`{colors.primary-fill}` is the brand color as entered, and `{colors.on-primary}` is white or a step of the brand scale (see "Brand fill" in `docs/conventions.md`). The label carries the button, so the container has no 3:1 requirement against the surface and no border, even when the brand color is pale.
 
 ### `tonal`
 
@@ -273,10 +275,11 @@ Each state color of `primary` and `danger` points to a step of a primitive scale
 | Token | Role |
 |---|---|
 | `colors.surface` | Surface behind the button; background of contrast checks when the container is `none` |
-| `colors.primary` | `filled` container; `outlined` and `text` content on `enabled` and `loading` |
-| `colors.on-primary` | Content on `colors.primary` |
-| `colors.primary-hover` | `filled` container on hover |
-| `colors.primary-pressed` | `filled` container on pressed |
+| `colors.primary` | `outlined` and `text` content on `enabled` and `loading` |
+| `colors.primary-fill` | `filled` container: the brand color as entered |
+| `colors.on-primary` | Content on `colors.primary-fill` and its states |
+| `colors.primary-fill-hover` | `filled` container on hover |
+| `colors.primary-fill-pressed` | `filled` container on pressed |
 | `colors.primary-container` | `tonal` container |
 | `colors.on-primary-container` | `tonal` content on every state; shared by the enabled, hover, and pressed containers |
 | `colors.primary-container-hover` | `tonal` container on hover |
@@ -337,9 +340,9 @@ The DESIGN.md contrast rule checks only the `components` key. The kit therefore 
 
 | Entry | backgroundColor | textColor |
 |---|---|---|
-| `button-filled` | `{colors.primary}` | `{colors.on-primary}` |
-| `button-filled-hover` | `{colors.primary-hover}` | `{colors.on-primary}` |
-| `button-filled-pressed` | `{colors.primary-pressed}` | `{colors.on-primary}` |
+| `button-filled` | `{colors.primary-fill}` | `{colors.on-primary}` |
+| `button-filled-hover` | `{colors.primary-fill-hover}` | `{colors.on-primary}` |
+| `button-filled-pressed` | `{colors.primary-fill-pressed}` | `{colors.on-primary}` |
 | `button-tonal` | `{colors.primary-container}` | `{colors.on-primary-container}` |
 | `button-tonal-hover` | `{colors.primary-container-hover}` | `{colors.on-primary-container}` |
 | `button-tonal-pressed` | `{colors.primary-container-pressed}` | `{colors.on-primary-container}` |

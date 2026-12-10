@@ -21,7 +21,8 @@ Output: DESIGN.md (use --out -  for stdout), tokens.css (default: next to the DE
 only if --css is given) and a contrast report on stdout. tokens.css is generated here, without the CLI.
 Dark mode (option --dark, off by default): also writes DESIGN.dark.md (--dark-out), and tokens.css gets a :root block
 (light) plus a [data-theme="dark"] block. --dark-tint slightly-tinted|neutral picks the surface tint; --dark-brand
-accept|keep answers the proposal made when the brand color fails in dark mode (without it the script stops, exit 2).
+accept|keep answers the proposal made when the brand color fails in dark mode as a text color (without it the script
+stops, exit 2): accept uses the proposed step everywhere, keep keeps the brand color as the solid fill.
 Exit code: 0 ok, 1 a components pair fails 4.5:1, 2 unusable color (nothing written, proposal printed).
 """
 import argparse
@@ -45,7 +46,9 @@ ROLES = ("brand", "danger", "success", "warning")  # one scale each; states deri
 LEVELS = tuple("surface-level-%d" % i for i in range(1, 6))  # dark mode: level-0 is `surface`
 LEVEL5 = LEVELS[-1]  # the lightest surface, the most unfavorable one for light content
 DARK_L0, DARK_STEP, DARK_CHROMA = 0.18, 0.025, 0.010  # OKLCH lightness of the dark surface, gain per level, constant tint
-BRIGHT_BG = ("primary", "primary-hover", "primary-pressed", "danger", "danger-hover", "danger-pressed", "success", "warning")
+BRIGHT_BG = ("danger", "danger-hover", "danger-pressed", "success", "warning")
+FILL = ("primary-fill", "primary-fill-hover", "primary-fill-pressed")  # solid brand fill under content: the brand color as entered
+BORDER = ("primary-fill-border", "primary-fill-border-hover", "primary-fill-border-pressed")  # selected checkbox, radio, switch
 
 SIZES = ("sm", "md", "lg", "xl")
 FONT_SIZE = {"compact": (12, 13, 14, 16), "default": (12, 14, 16, 18), "comfortable": (13, 15, 17, 20)}
@@ -194,6 +197,57 @@ def issues(scale, d, base_chroma, states=True):  # states: the role has solid ho
     return out
 
 
+def far_states(b, dark=False):
+    """States of a brand step b kept as is: light, darker by 2 and 4 steps up to 600, one step at a time from 700, lighter
+    from 800 (no two darker steps left); dark, lighter by 1 and 2 steps, darker from 100 (docs/conventions.md, "Brand fill")."""
+    if dark:
+        return (b, b - 1, b - 2) if b > 1 else (b, b + 1, b + 2)
+    return (b, min(b + 2, 9), min(b + 4, 9)) if b < 7 else (7, 8, 9) if b == 7 else (b, b - 1, b - 2)
+
+
+def anchored_accent(scale, b, surfaces, dark=False):
+    """The brand step b as the accent `primary` when its three states reach 4.5:1 on every surface, else None."""
+    states = far_states(b, dark)
+    return states if all(contrast(scale[i], x) >= 4.5 for i in states for x in surfaces) else None
+
+
+def visited(scale, states, surfaces):
+    """link-visited: distinct from the three accent states and 4.5:1 on every surface. Tried in order: the step between
+    the accent and its hover (light, accent at 600: 700); the accent at half its chroma, unless it is a gray (chroma below
+    0.04, where halving changes nothing visible); the nearest step of the scale that is not a state."""
+    d = states[0]
+    cands = [scale[d + 1]] if states[1] == d + 2 else []
+    if to_oklch(scale[d])[1] >= 0.04:
+        cands.append(half_chroma(scale[d]))
+    cands += [scale[i] for i in sorted(range(10), key=lambda i: (abs(i - d), i)) if i not in states]
+    used = {scale[i] for i in states}
+    return next((c for c in cands if c not in used and all(contrast(c, x) >= 4.5 for x in surfaces)), cands[-1])
+
+
+def anchor(scale, b, dark=False):
+    """The brand color kept as is (step b) as a solid fill: (fill steps, content step), None for white content, or None
+    when no option reaches 4.5:1 on the three states (docs/conventions.md, "Brand fill"). First option: the content of
+    the far end (light: white, states darker, lighter from 800; dark: step 900, states lighter, darker from 100). Second
+    option: content searched on the near end like a tonal content (light: 700, 800, 900, states b+1, b+2; dark: 200,
+    100, 50, states b-1, b-2)."""
+    if dark:
+        opts = ((far_states(b, True), (9,)), ((b, b - 1, b - 2), (2, 1, 0)))
+    else:
+        opts = ((far_states(b), (None,)), ((b, b + 1, b + 2), (7, 8, 9)))
+    for states, contents in opts:
+        if 0 <= min(states) and max(states) <= 9:
+            for c in contents:
+                if all(contrast(WHITE if c is None else scale[c], scale[s]) >= 4.5 for s in states):
+                    return states, c
+    return None
+
+
+def half_chroma(hx):
+    """Same lightness and hue, half the chroma: the visited link when the next step is taken by hover."""
+    L, C, h = to_oklch(hx)
+    return to_hex(L, C / 2, h)
+
+
 def proposal(hx):
     h = to_oklch(hx)[2]
     return to_hex(0.54, 0.4, h)  # to_hex reduces the chroma to the highest value that fits sRGB
@@ -216,8 +270,10 @@ def derive(a):
     for key in ROLES:
         name, base = names[key], getattr(a, key)
         scale, c = color_scale(base)
-        d = default_index(scale, surface)
-        problems = issues(scale, d, c, key in ("brand", "danger"))
+        # the brand color whose three states pass on the surface is the accent itself (docs/conventions.md, State colors)
+        kept = key == "brand" and anchored_accent(scale, scale.index(base), [surface])
+        d = scale.index(base) if kept else default_index(scale, surface)
+        problems = [] if kept else issues(scale, d, c, key in ("brand", "danger"))
         if problems:
             raise ValueError("The %s color %s cannot give accessible buttons with white text: %s.\n"
                              "Proposed alternative (same hue, lightness 0.54, highest chroma in sRGB): %s\n"
@@ -234,10 +290,15 @@ def derive(a):
         return "{colors.%s-%d}" % (name, STEPS[min(i, 9)])
 
     b, bd = names["brand"], info["idx"]["brand"]
+    accent = far_states(bd)  # a default found by the search is 600 (+2, +4); the brand kept as is follows the same table
+    anchored = anchor(colors[b], colors[b].index(a.brand))
+    fs, fc = anchored or (accent, None)  # no option passes: the fill follows the accent, white content (the rule before anchoring)
+    info["fill"] = (fs, fc, bool(anchored))
     sem = {
         "surface": "{colors.neutral-50}",
-        "primary": ref(b, bd), "on-primary": WHITE,
-        "primary-hover": ref(b, bd + 2), "primary-pressed": ref(b, bd + 4),
+        "primary": ref(b, bd), "on-primary": WHITE if fc is None else ref(b, fc),
+        "primary-hover": ref(b, accent[1]), "primary-pressed": ref(b, accent[2]),
+        **fill_roles(colors[b], fs, lambda i: ref(b, i), [surface]),
         "primary-container": ref(b, 0), "on-primary-container": None,
         "primary-container-hover": ref(b, 1), "primary-container-pressed": ref(b, 2),
         "primary-subtle-hover": ref(b, 0), "primary-subtle-pressed": ref(b, 1), "on-primary-subtle": None,
@@ -255,10 +316,11 @@ def derive(a):
         "on-surface": None, "on-surface-muted": ref("neutral", next((i for i in (6, 7) if contrast(neutral[i], surface) >= 4.5), 7)),
         "neutral-subtle-hover": "{colors.neutral-100}", "neutral-subtle-pressed": "{colors.neutral-200}",
         "inverse-surface": "{colors.neutral-900}", "on-inverse-surface": WHITE,
-        # visited: the brand step between default (600, the only usable default) and hover (800): distinct from default, hover and pressed
-        "link-visited": ref(b, bd + 1),
+        "link-visited": None,
     }
-    assert len(sem) == 43
+    assert len(sem) == 49
+    lv = visited(colors[b], accent, [surface])  # default 600: step 700, as a reference like every other step
+    sem["link-visited"] = ref(b, colors[b].index(lv)) if lv in colors[b] else lv
     flat.update(sem)
     # focus ring drawn inside a control or on a fill: 3:1 on every fill it can meet (WCAG 1.4.11); darker brand step if needed, as outline
     sem["focus-ring"] = flat["focus-ring"] = ref(b, next((i for i in range(bd, 9) if ring_ok(flat, ref(b, i))), 9))
@@ -306,7 +368,8 @@ def derive_dark(a, light, info):
     scale = lambda n: [palette["%s-%d" % (n, s)] for s in STEPS]
     ref = lambda n, i: "{colors.%s-%d}" % (n, STEPS[min(max(i, 0), 9)])
     # accent default: first step from 300 to 600 searched from the lightest, 4.5:1 on level-5 and against its content (step 900);
-    # from 300 (a brand lighter than 300 is never kept), hover (default - 1) and pressed (default - 2, stopped at 50) are distinct, one step at a time
+    # from 300, hover (default - 1) and pressed (default - 2) are distinct, one step at a time; the brand color itself is kept
+    # from any step when its three states pass on every surface (anchored_accent)
     ok = lambda sc, i: dark_ok(sc, i, top)
     note = ""
     for key in ROLES:
@@ -314,25 +377,38 @@ def derive_dark(a, light, info):
         d = next((i for i in range(3, 7) if ok(sc, i)), None)
         if key == "brand":
             bi = sc.index(a.brand)
-            if ok(sc, bi):
-                d = bi  # the brand color passes: kept as is
+            anchored = anchor(sc, bi, dark=True)  # the brand color as the solid fill, with its own content and states
+            if anchored_accent(sc, bi, surf, True):
+                d = bi  # the brand color and its states pass on every surface: kept as is
             elif d is not None:
                 p = min((i for i in range(3, 7) if ok(sc, i)), key=lambda i: (abs(i - bi), i))
+                keep = ("your color stays the fill of filled buttons, checkboxes, radio buttons, switches and badges, with %s-%d content, "
+                        "and %s-%d is used for links, text buttons, sliders and the other brand elements without a fill" %
+                        (names[key], STEPS[anchored[1]], names[key], STEPS[p])) if anchored else \
+                       ("no content color reaches 4.5:1 on your color and its hover and pressed steps, "
+                        "so it is kept everywhere as is and the failing pairs are reported")
                 if a.dark_brand is None:
-                    raise ValueError("The brand color %s does not pass in dark mode (%.2f:1 on %s, 4.5:1 needed; its palette step must also keep distinct hover and pressed steps).\n"
+                    raise ValueError("The brand color %s does not pass in dark mode as a text color (%.2f:1 on %s, 4.5:1 needed; its palette step must also keep distinct hover and pressed steps).\n"
                                      "Nearest step of its palette that passes: %s-%d %s (%.2f:1 on %s).\n"
-                                     "Accept it with --dark-brand accept, or refuse with --dark-brand keep (the failing pairs are then reported)." %
-                                     (a.brand, contrast(a.brand, top), top, names[key], STEPS[p], sc[p], contrast(sc[p], top), top))
-                d = p if a.dark_brand == "accept" else bi
-                note = "brand %s: %s" % (a.brand, "proposed step %s-%d accepted" % (names[key], STEPS[p]) if d == p else "refused, kept as is")
+                                     "Accept it with --dark-brand accept (it is then used everywhere), or keep your color with --dark-brand keep: %s." %
+                                     (a.brand, contrast(a.brand, top), top, names[key], STEPS[p], sc[p], contrast(sc[p], top), top, keep))
+                if a.dark_brand == "accept":
+                    d, anchored = p, None
+                    note = "brand %s: proposed step %s-%d accepted" % (a.brand, names[key], STEPS[p])
+                else:
+                    d = p if anchored else bi
+                    note = "brand %s: kept, %s" % (a.brand, keep)
         if d is None:
             raise ValueError("The %s color has no step from 300 to 600 reaching 4.5:1 on the dark surface and against its content: give another color." % key)
         idx[key] = d
     b, nu = names["brand"], scale("neutral")
+    dst = far_states(idx["brand"], True)  # accent states: lighter by 1 and 2 steps (darker from 100, a brand kept as is)
+    fs, fc = anchored or ([max(i, 0) for i in dst], 9)  # accept, or keep failing: the fill follows the accent
     sem = {
         "surface": surf[0],
-        "primary": ref(b, idx["brand"]), "on-primary": ref(b, 9),
-        "primary-hover": ref(b, idx["brand"] - 1), "primary-pressed": ref(b, idx["brand"] - 2),
+        "primary": ref(b, idx["brand"]), "on-primary": ref(b, fc),
+        "primary-hover": ref(b, dst[1]), "primary-pressed": ref(b, dst[2]),
+        **fill_roles(scale(b), fs, lambda i: ref(b, i), surf),
         "primary-container": ref(b, 9), "on-primary-container": None,
         "primary-container-hover": ref(b, 8), "primary-container-pressed": ref(b, 7),
         "primary-subtle-hover": ref(b, 9), "primary-subtle-pressed": ref(b, 8), "on-primary-subtle": None,
@@ -350,10 +426,10 @@ def derive_dark(a, light, info):
         "inverse-surface": "{colors.neutral-100}", "on-inverse-surface": "{colors.neutral-900}",  # tooltip inverted: light fill, dark content
         "link-visited": None,
     }
-    assert len(sem) == 43
+    assert len(sem) == 49
     flat.update(sem)
-    L, C, h = to_oklch(resolve(flat, sem["primary"]))  # visited: the default step with half its chroma, distinct from hover (default - 1) at the same contrast
-    flat["link-visited"] = sem["link-visited"] = to_hex(L, C / 2, h)
+    lv = visited(scale(b), [max(i, 0) for i in dst], surf)  # half chroma for a colored accent, as before
+    flat["link-visited"] = sem["link-visited"] = ref(b, scale(b).index(lv)) if lv in scale(b) else lv
     fi = idx["brand"]  # ring: lightest side moves up from the default until 3:1 on every fill
     flat["focus-ring"] = sem["focus-ring"] = ref(b, next((i for i in range(fi, -1, -1) if ring_ok(flat, ref(b, i), DARK_FILLS)), 0))
     for tok, sc in (("on-primary-container", b), ("on-primary-subtle", b), ("on-surface", "neutral"),
@@ -363,7 +439,16 @@ def derive_dark(a, light, info):
         flat[tok] = ref(sc, next((i for i in (2, 1, 0) if all(contrast(sca[i], x) >= 4.5 for x in bgs)), 0))  # 200, 100, then 50; failure reported by check()
     check_muted(flat)
     flat["scrim"] = "{colors.neutral-900}"
-    return {k: flat[k] for k in (*palette, *list(light)[50:], *LEVELS, "scrim")}, {"idx": idx, "note": note}
+    return {k: flat[k] for k in (*palette, *list(light)[50:], *LEVELS, "scrim")}, {"idx": idx, "note": note, "fill": (fs, fc, anchored is not None)}
+
+
+def fill_roles(scale, fs, ref, surfaces):
+    """primary-fill* on the fill steps fs, and the border of the selected checkbox, radio and switch: the accent states
+    when a fill state is below 3:1 on a surface (WCAG 1.4.11), else the fill itself (no visible border)."""
+    edge = any(contrast(scale[i], x) < 3 for i in fs for x in surfaces)
+    out = {f: ref(i) for f, i in zip(FILL, fs)}
+    out.update({br: "{colors.%s}" % (acc if edge else f) for br, acc, f in zip(BORDER, ("primary", "primary-hover", "primary-pressed"), FILL)})
+    return out
 
 
 def add_dark_roles(light):
@@ -397,7 +482,7 @@ def check_muted(flat):
 
 def components():
     out = []
-    for v, bg, fg in (("filled", "primary", "on-primary"), ("tonal", "primary-container", "on-primary-container"),
+    for v, bg, fg in (("filled", "primary-fill", "on-primary"), ("tonal", "primary-container", "on-primary-container"),
                       ("outlined", None, "primary"), ("text", None, "primary"), ("danger", "danger", "on-danger")):
         for st, suffix in (("", ""), ("hover", "-hover"), ("pressed", "-pressed")):
             if bg:
@@ -417,7 +502,7 @@ def components():
     for n, fg in (("link", "primary"), ("link-hover", "primary-hover"), ("link-pressed", "primary-pressed"),
                   ("link-visited", "link-visited"), ("link-focus-ring", "focus-ring")):
         out.append((n, "surface", fg))  # no fill: the content color moves, not the background
-    out += [("badge-primary", "primary", "on-primary"), ("badge-danger", "danger", "on-danger"),
+    out += [("badge-primary", "primary-fill", "on-primary"), ("badge-danger", "danger", "on-danger"),
             ("badge-success", "success", "on-success"), ("badge-warning", "warning", "on-warning"),
             ("badge-neutral", "neutral-subtle-pressed", "on-surface"), ("avatar-default", "neutral-subtle-pressed", "on-surface"),
             ("progress-primary", "surface", "primary"), ("progress-danger", "surface", "danger")]
@@ -431,7 +516,7 @@ def components():
         out.append((n, bg, fg))
     for c in ("checkbox-selected", "radio-selected", "switch-on"):
         for st, suffix in (("", ""), ("-hover", "-hover"), ("-pressed", "-pressed")):
-            out.append((c + st, "primary" + suffix, "on-primary"))  # mark on the selected fill, same pairs as button-filled
+            out.append((c + st, "primary-fill" + suffix, "on-primary"))  # mark on the selected fill, same pairs as button-filled
     for st, suffix in (("", ""), ("-hover", "-hover"), ("-pressed", "-pressed")):
         out.append(("slider" + st, "surface", "primary" + suffix))  # fill-less: the thumb and fill color moves, each state darker
     for st, bg in (("", "surface"), ("-hover", "neutral-subtle-hover"), ("-pressed", "neutral-subtle-pressed")):
@@ -476,7 +561,7 @@ def step_of(colors, tok):
 
 def check(colors, comps, dark=False):
     """Every components entry: 4.5:1, background family, content step, states distinct and darker (lighter in dark mode). Returns rows."""
-    rows, prev = [], {}
+    rows, prev, seen = [], {}, {}
     worse = (lambda x, y: x <= y) if dark else (lambda x, y: x >= y)
     way = "lighter" if dark else "darker"
     for name, bg, fg in comps:
@@ -485,7 +570,11 @@ def check(colors, comps, dark=False):
         sb, sf, why = step_of(colors, bg), step_of(colors, fg), []
         if r < 4.5:
             why.append("below 4.5:1")
-        if dark and bg != "inverse-surface":  # the tooltip is the one component that keeps the light rules, inverted
+        if bg in FILL:  # the brand color as entered, any step: content from the far end of its scale, or white in light mode
+            same = sf and sb and sf[0] == sb[0]
+            if not (same and (sf[1] == 900 or sf[1] <= 200) if dark else b == WHITE or (same and (sf[1] == 50 or sf[1] >= 700))):
+                why.append("content on the brand fill is not %s of its scale" % ("step 900 or 50-200" if dark else "white, step 50 or 700-900"))
+        elif dark and bg != "inverse-surface":  # the tooltip is the one component that keeps the light rules, inverted
             if bg in BRIGHT_BG:  # bright: step 900 of the same scale
                 if not (sf and sf == (sb[0], 900)):
                     why.append("content on a bright fill is not step 900 of its scale")
@@ -503,12 +592,20 @@ def check(colors, comps, dark=False):
         group = re.sub(r"-(hover|pressed)$", "", name)
         if group in prev:
             pa, pb, pbg = prev[group]
-            if bg == pbg == "surface":  # fill-less component (link): the content moves, each state darker (lighter in dark mode)
+            if bg in FILL:  # the brand fill moves away from the end of its scale it sits at: distinct states, either direction
+                if a in seen[group]:
+                    why.append("background equals another state")
+            elif bg == pbg == "surface" and fg.startswith("primary"):  # brand accent: same table as the fill, distinct states
+                if b in seen[group + " fg"]:
+                    why.append("content equals another state")
+            elif bg == pbg == "surface":  # fill-less component (link): the content moves, each state darker (lighter in dark mode)
                 if worse(lum(b), lum(pb)):
                     why.append("content not %s than the previous state" % way)
             elif worse(lum(a), lum(pa)):
                 why.append("background not %s than the previous state" % way)
         prev[group] = (a, b, bg)
+        seen.setdefault(group, set()).add(a)
+        seen.setdefault(group + " fg", set()).add(b)
         rows.append((name, sb, sf, r, why))
     return rows
 
@@ -528,12 +625,16 @@ def report(colors, comps, dark=False):
         r = contrast(resolve(colors, "{colors.%s}" % tok), resolve(colors, "{colors.%s}" % surf))
         bad += r < 3
         lines.append("%-24s non-text on %-24s%5.2f  %s" % (tok, "%s (3:1)" % surf, r, "PASS" if r >= 3 else "FAIL: below 3:1"))
+    for br in BORDER:  # selected checkbox, radio, switch: the border, or the fill when it has none, 3:1 on every surface
+        r = min(contrast(resolve(colors, "{colors.%s}" % br), resolve(colors, "{colors.%s}" % s)) for s in ("surface",) + LEVELS * dark)
+        bad += r < 3
+        lines.append("%-24s non-text on %-24s%5.2f  %s" % (br, "surfaces (3:1)", r, "PASS" if r >= 3 else "FAIL: below 3:1"))
     fr = resolve(colors, "{colors.focus-ring}")
     for f in fills:
         r = contrast(fr, resolve(colors, "{colors.%s}" % f))
         bad += r < 3
         lines.append("%-24s non-text on %-24s (3:1) %5.2f  %s" % ("focus-ring", f, r, "PASS" if r >= 3 else "FAIL: below 3:1"))
-    total = len(comps) + len(NONTEXT) + len(fills)
+    total = len(comps) + len(NONTEXT) + len(BORDER) + len(fills)
     if dark:  # each surface strictly lighter than the previous one
         ls = [lum(resolve(colors, "{colors.%s}" % t)) for t in ("surface",) + LEVELS]
         order = all(x < y for x, y in zip(ls, ls[1:]))
@@ -550,6 +651,22 @@ def typography_yaml(a):
         y += ["  label-" + s + ":", "    fontFamily: " + q(a.font), "    fontSize: %dpx" % px, "    fontWeight: 500",
               "    lineHeight: %dpx" % math.floor(px * 1.25 + 0.5), "    letterSpacing: 0px"]
     return y
+
+
+def fill_text(colors, fill):
+    """One paragraph of the Colors section on the brand fill, with the values of this theme."""
+    fs, fc, anchored = fill
+    st = lambda tok: "`%s-%d`" % step_of(colors, tok)
+    on = "white" if colors["on-primary"] == WHITE else st("on-primary")
+    return ("The brand color as entered is the solid fill of the elements that carry content: the filled button, the selected checkbox, "
+            "radio button and switch, and the count and status badges (`primary-fill`, `primary-fill-hover`, `primary-fill-pressed`, "
+            "with `on-primary` checked at 4.5:1 on all three). Here they are %s, %s and %s with %s content%s. `primary` and its states "
+            "are the accent of the elements without a fill under their content (links, outlined and text buttons, slider, progress, "
+            "tab indicator, `dot` badge). The selected checkbox, radio button and switch draw their border in `primary-fill-border` "
+            "(with `-hover` and `-pressed`): the fill itself, or the `primary` states when a fill state is below 3:1 against the surface; "
+            "here %s." % (st("primary-fill"), st("primary-fill-hover"), st("primary-fill-pressed"), on,
+                          "" if anchored else " (no content color passes on the brand color and its states, so the fill follows `primary`)",
+                          "the `primary` states" if colors["primary-fill-border"] == "{colors.primary}" else "the fill, so no border shows"))
 
 
 def design_md(a, colors, info, comps, dark=False):
@@ -579,7 +696,7 @@ def design_md(a, colors, info, comps, dark=False):
 
 ## Colors
 
-The theme has five primitive scales: {sc('brand')} for the brand, {sc('danger')} for destructive actions, {sc('success')} for success, {sc('warning')} for warnings, and {sc('neutral')} for grays and backgrounds. State colors are semantic tokens that point to scale steps. The `default` step is the first step from 600 to 900 reaching 4.5:1 in the worse case between white and `{{colors.surface}}`; `hover` is `default` plus 2 steps and `pressed` is `default` plus 4 steps, stopped at 900. Here the `default` steps are `{ni['brand']}-{STEPS[ix['brand']]}` (brand), `{ni['danger']}-{STEPS[ix['danger']]}` (danger), `{ni['success']}-{STEPS[ix['success']]}` (success) and `{ni['warning']}-{STEPS[ix['warning']]}` (warning). Content on a filled brand, danger, success or warning color (`on-primary`, `on-danger`, `on-success`, `on-warning`) is always white. Tonal containers use steps 50, 100 and 200 (enabled, hover, pressed); `on-primary-container` and `on-primary-subtle` are the first step from 700 to 900 reaching 4.5:1 on every background they serve. The neutral chip uses `surface`, `neutral-subtle-hover` and `neutral-subtle-pressed` (neutral 50, 100, 200) with `on-surface`, found by the same search on the neutral scale. The tooltip is `inverse-surface` (neutral 900) with white `on-inverse-surface`. Links, badges, avatars and progress indicators reuse these tokens: the link moves its content color (`primary`, `primary-hover`, `primary-pressed`, then `link-visited`, the brand step just after `primary`, when visited) on the surface, the status badge adds `success` and `warning` fills, the avatar and the neutral badge use `neutral-subtle-pressed` with `on-surface`, and the progress indicator is `primary` or `danger` on the surface. The text field adds one color, `on-surface-muted` (neutral step 600, or 700 if 600 is below 4.5:1), for the placeholder, the helper text, the counter and the affixes; its value and label use `on-surface`, its error uses `danger`, and a read-only field is filled with `neutral-subtle-hover`. The field border is `outline`, kept at 3:1 or more on the surface (neutral step 500, or 600), a non-text check that the script reports and the lint cannot. The focus ring (`focus-ring`, the brand `default` step, moved to a darker step if needed) is checked the same way at 3:1 against every fill it can sit on: the surface, the neutral hover and pressed fills, and the selected container in its three states, because segments, tabs and the small round buttons draw it inside. The search field reuses the text field tokens. `on-surface-muted` is used on the surface only, never on a grayed fill, and the script refuses a theme where it equals `on-surface`. The checkbox, radio and switch select with `primary` (white mark), draw their unselected border in `outline` and reuse `danger` for errors; the slider track is `outline` and its fill and thumb are `primary`. Segmented controls reuse the chip tokens (`outline` for their border and dividers). Tabs show their selected tab with a `primary` indicator and keep the label on `on-surface` (quiet `on-surface-muted` for an unselected tab at rest, on the surface only); accordion headers use the neutral chip fills with `on-surface`. The divider has no text and declares no pair. Menus, select lists and popovers float on `surface` with a quiet `neutral-subtle-pressed` border and the `level-2` shadow, so they add no color: items and options use the neutral fills (`surface`, `neutral-subtle-hover`, `neutral-subtle-pressed`) with `on-surface`, quiet `on-surface-muted` for group titles and for a shortcut at rest (on the surface only), and a destructive item moves from `danger` to `danger-hover` and `danger-pressed` as its fill darkens. Two spacing tokens size them: `menu-min-width` and `floating-max-width`. Dialogs, toasts and cards reuse the same surface, border and neutral fills, with `level-3` for the dialog and the toast; the dialog adds one width token, `dialog-max-width`, and its scrim is `inverse-surface` at a fixed opacity. The alert adds tonal containers for `danger`, `success` and `warning` (`<role>-container`, `-hover` and `-pressed` are steps 50, 100 and 200, with `on-<role>-container`, the first step from 700 to 900 reaching 4.5:1 on all three), as `primary-container` does for the brand, which the information alert reuses. The toast icon uses `success` or `danger` on the surface.
+The theme has five primitive scales: {sc('brand')} for the brand, {sc('danger')} for destructive actions, {sc('success')} for success, {sc('warning')} for warnings, and {sc('neutral')} for grays and backgrounds. State colors are semantic tokens that point to scale steps. The `default` step is the first step from 600 to 900 reaching 4.5:1 in the worse case between white and `{{colors.surface}}`; `hover` is `default` plus 2 steps and `pressed` is `default` plus 4 steps, stopped at 900. The brand color itself is the brand `default` when it and its hover and pressed steps reach 4.5:1 on the surface (from step 700 they move one step at a time, and from 800 toward the lighter steps). Here the `default` steps are `{ni['brand']}-{STEPS[ix['brand']]}` (brand), `{ni['danger']}-{STEPS[ix['danger']]}` (danger), `{ni['success']}-{STEPS[ix['success']]}` (success) and `{ni['warning']}-{STEPS[ix['warning']]}` (warning). Content on a filled danger, success or warning color (`on-danger`, `on-success`, `on-warning`) is always white. {fill_text(colors, info["fill"])} Tonal containers use steps 50, 100 and 200 (enabled, hover, pressed); `on-primary-container` and `on-primary-subtle` are the first step from 700 to 900 reaching 4.5:1 on every background they serve. The neutral chip uses `surface`, `neutral-subtle-hover` and `neutral-subtle-pressed` (neutral 50, 100, 200) with `on-surface`, found by the same search on the neutral scale. The tooltip is `inverse-surface` (neutral 900) with white `on-inverse-surface`. Links, badges, avatars and progress indicators reuse these tokens: the link moves its content color (`primary`, `primary-hover`, `primary-pressed`, then `link-visited` when visited: the brand step between `primary` and `primary-hover`, else `primary` at half its chroma, else the nearest brand step that is not a state, always at 4.5:1) on the surface, the status badge adds `success` and `warning` fills, the avatar and the neutral badge use `neutral-subtle-pressed` with `on-surface`, and the progress indicator is `primary` or `danger` on the surface. The text field adds one color, `on-surface-muted` (neutral step 600, or 700 if 600 is below 4.5:1), for the placeholder, the helper text, the counter and the affixes; its value and label use `on-surface`, its error uses `danger`, and a read-only field is filled with `neutral-subtle-hover`. The field border is `outline`, kept at 3:1 or more on the surface (neutral step 500, or 600), a non-text check that the script reports and the lint cannot. The focus ring (`focus-ring`, the brand `default` step, moved to a darker step if needed) is checked the same way at 3:1 against every fill it can sit on: the surface, the neutral hover and pressed fills, and the selected container in its three states, because segments, tabs and the small round buttons draw it inside. The search field reuses the text field tokens. `on-surface-muted` is used on the surface only, never on a grayed fill, and the script refuses a theme where it equals `on-surface`. The checkbox, radio and switch select with `primary-fill` (`on-primary` mark), draw their unselected border in `outline` and reuse `danger` for errors; the slider track is `outline` and its fill and thumb are `primary`. Segmented controls reuse the chip tokens (`outline` for their border and dividers). Tabs show their selected tab with a `primary` indicator and keep the label on `on-surface` (quiet `on-surface-muted` for an unselected tab at rest, on the surface only); accordion headers use the neutral chip fills with `on-surface`. The divider has no text and declares no pair. Menus, select lists and popovers float on `surface` with a quiet `neutral-subtle-pressed` border and the `level-2` shadow, so they add no color: items and options use the neutral fills (`surface`, `neutral-subtle-hover`, `neutral-subtle-pressed`) with `on-surface`, quiet `on-surface-muted` for group titles and for a shortcut at rest (on the surface only), and a destructive item moves from `danger` to `danger-hover` and `danger-pressed` as its fill darkens. Two spacing tokens size them: `menu-min-width` and `floating-max-width`. Dialogs, toasts and cards reuse the same surface, border and neutral fills, with `level-3` for the dialog and the toast; the dialog adds one width token, `dialog-max-width`, and its scrim is `inverse-surface` at a fixed opacity. The alert adds tonal containers for `danger`, `success` and `warning` (`<role>-container`, `-hover` and `-pressed` are steps 50, 100 and 200, with `on-<role>-container`, the first step from 700 to 900 reaching 4.5:1 on all three), as `primary-container` does for the brand, which the information alert reuses. The toast icon uses `success` or `danger` on the surface.
 
 ## Typography
 
@@ -641,7 +758,7 @@ Dark mode of {a.name}, applied under `data-theme="dark"`. It has the same role n
 
 ## Colors
 
-The five primitive scales are the same as in DESIGN.md, except `neutral-900`, darker here so that `scrim` (`neutral-900`, as in DESIGN.md) dims the dark page; each role takes the step that suits the dark mode. Surfaces are {tint}: `surface` is {colors['surface']} and each level is a notch lighter, up to `surface-level-5` ({colors['surface-level-5']}). The accent `default` step is the first step from 300 to 600 searched from the lightest, reaching 4.5:1 on `surface-level-5` and against its content: here `{ni['brand']}-{STEPS[ix['brand']]}` (brand), `{ni['danger']}-{STEPS[ix['danger']]}` (danger), `{ni['success']}-{STEPS[ix['success']]}` (success) and `{ni['warning']}-{STEPS[ix['warning']]}` (warning). Hover is `default` minus 1 step and pressed is `default` minus 2 steps, stopped at 50: each state is lighter than the previous one. Content on an accent fill (`on-primary`, `on-danger`, `on-success`, `on-warning`) is step 900 of the same scale. Tonal containers use steps 900, 800 and 700 (enabled, hover, pressed), with content searched among steps 200, 100 and 50. Text is `on-surface`, a neutral step 200, 100 or 50; `on-surface-muted` and `outline` (3:1) are checked on `surface-level-5`. The tooltip is inverted: `inverse-surface` is a light neutral step with a dark `on-inverse-surface`. `scrim` is the veil behind the dialog.{(chr(10) + chr(10) + "Brand note: " + dinfo['note'] + ".") if dinfo['note'] else ""}
+The five primitive scales are the same as in DESIGN.md, except `neutral-900`, darker here so that `scrim` (`neutral-900`, as in DESIGN.md) dims the dark page; each role takes the step that suits the dark mode. Surfaces are {tint}: `surface` is {colors['surface']} and each level is a notch lighter, up to `surface-level-5` ({colors['surface-level-5']}). The accent `default` step is the first step from 300 to 600 searched from the lightest, reaching 4.5:1 on `surface-level-5` and against its content: here `{ni['brand']}-{STEPS[ix['brand']]}` (brand), `{ni['danger']}-{STEPS[ix['danger']]}` (danger), `{ni['success']}-{STEPS[ix['success']]}` (success) and `{ni['warning']}-{STEPS[ix['warning']]}` (warning). Hover is `default` minus 1 step and pressed is `default` minus 2 steps (a brand color kept at step 100 or 50 moves to the darker steps instead). The brand color itself is the brand `default` when its three states reach 4.5:1 on every surface. Content on an accent fill (`on-danger`, `on-success`, `on-warning`) is step 900 of the same scale. {fill_text(colors, dinfo["fill"])} Tonal containers use steps 900, 800 and 700 (enabled, hover, pressed), with content searched among steps 200, 100 and 50. Text is `on-surface`, a neutral step 200, 100 or 50; `on-surface-muted` and `outline` (3:1) are checked on `surface-level-5`. The tooltip is inverted: `inverse-surface` is a light neutral step with a dark `on-inverse-surface`. `scrim` is the veil behind the dialog.{(chr(10) + chr(10) + "Brand note: " + dinfo['note'] + ".") if dinfo['note'] else ""}
 
 ## Elevation & Depth
 
@@ -715,10 +832,34 @@ def tokens_css(a, colors, dark=None):
     return "\n".join(v) + "\n"
 
 
-def color_warnings(a, colors, info):
+def brand_notes(a, colors, fill, dark=False):
+    """Plain-words lines on how the brand color is used, for the agent to relay (theme/questionnaire.md, Output procedure)."""
+    fs, fc, anchored = fill
+    mode = " in dark mode" if dark else ""
+    hx = lambda tok: "%s (%s-%d)" % ((resolve(colors, "{colors.%s}" % tok),) + step_of(colors, tok))
     out = []
-    for key in ROLES:
-        used = resolve(colors, colors["primary" if key == "brand" else key])
+    if not anchored and not dark:  # dark mode: the --dark-brand note says it
+        out.append("Warning: brand color entered %s, filled buttons, checkboxes, radio buttons, switches and badges use %s: no content "
+                   "color reaches 4.5:1 on the entered color and on its hover and pressed steps, so the first step that does with "
+                   "white text is used." % (a.brand, hx("primary-fill")))
+    if anchored and resolve(colors, "{colors.primary}") != a.brand:
+        out.append("Note%s: brand color entered %s is used as is for filled buttons, checkboxes, radio buttons, switches and badges; "
+                   "links, text buttons, sliders, progress bars and tab indicators use %s, because the entered color does not reach "
+                   "4.5:1 on the background or leaves no step for distinct hover and pressed colors." % (mode, a.brand, hx("primary")))
+    if anchored and (fc != 9 if dark else fc is not None):  # content from the near end: the fill is close to the surface
+        out.append("Note%s: the brand color is close to the background, so filled elements carry %s content %s and filled buttons "
+                   "look close to tonal buttons: prefer outlined buttons for secondary actions." %
+                   (mode, "light" if dark else "dark", hx("on-primary")))
+    if colors["primary-fill-border"] == "{colors.primary}":
+        out.append("Note%s: selected checkboxes, radio buttons and switches get a border in %s, because the brand color reaches "
+                   "less than 3:1 against the background." % (mode, hx("primary")))
+    return out
+
+
+def color_warnings(a, colors, info):
+    out = brand_notes(a, colors, info["fill"])
+    for key in ROLES[1:]:
+        used = resolve(colors, colors[key])
         entered = getattr(a, key)
         if used != entered:
             out.append("Warning: %s color entered %s, buttons use %s (%s-%d): the entered color does not reach 4.5:1 "
@@ -826,7 +967,48 @@ def selftest():
     assert report(bad, components())[1] == 4
     bad = dict(colors, **{"primary-hover": "{colors.blue-600}"})  # link hover equal to enabled: must fail
     assert any(w for n, _, _, _, w in check(bad, components()) if n == "link-hover")
-    assert len(colors) - 50 == 43 and len(components()) == 101, "43 semantic colors, 101 components entries"
+    assert len(colors) - 50 == 49 and len(components()) == 101, "49 semantic colors, 101 components entries"
+    # brand fill (docs/conventions.md, "Brand fill"): a brand at step 600 gives the values of the accent, unchanged
+    assert [colors[f] for f in FILL] == [colors[k] for k in ("primary", "primary-hover", "primary-pressed")] and colors["on-primary"] == WHITE
+    assert [colors[br] for br in BORDER] == ["{colors.%s}" % f for f in FILL], "no border when the fill reaches 3:1"
+    expect = {  # brand: light (fill steps, content, border, accent states), dark keep (fill steps, content, border, accent states)
+        "#2B2B2E": (("gray-900", "gray-800", "gray-700"), WHITE, False, ("gray-900", "gray-800", "gray-700"),
+                    ("gray-900", "gray-800", "gray-700"), "{colors.gray-200}", True, ("gray-400", "gray-300", "gray-200")),
+        "#FDE68A": (("yellow-100", "yellow-200", "yellow-300"), "{colors.yellow-800}", True, ("yellow-600", "yellow-800", "yellow-900"),
+                    ("yellow-100", "yellow-200", "yellow-300"), "{colors.yellow-900}", False, ("yellow-100", "yellow-200", "yellow-300"))}
+    refs = lambda xs: tuple("{colors.%s}" % x for x in xs)
+    for hx, (lf, lc, lb, la, df, dc, db, dac) in expect.items():
+        ak = parser().parse_args(["--brand", hx, "--dark", "--dark-brand", "keep"])
+        c, i = derive(ak)
+        dk, di = derive_dark(ak, c, i)
+        add_dark_roles(c)
+        acc = ("primary", "primary-hover", "primary-pressed")
+        assert tuple(c[f] for f in FILL) == refs(lf) and c["on-primary"] == lc and tuple(c[k] for k in acc) == refs(la), (hx, c["primary"])
+        assert tuple(dk[f] for f in FILL) == refs(df) and dk["on-primary"] == dc and tuple(dk[k] for k in acc) == refs(dac), (hx, dk["primary"])
+        assert (c["primary-fill-border"] == "{colors.primary}") == lb and (dk["primary-fill-border"] == "{colors.primary}") == db, hx
+        assert resolve(c, c["primary-fill"]) == resolve(dk, dk["primary-fill"]) == hx, "the brand color as entered in both modes"
+        assert report(c, components())[1] == 0 and report(dk, dark_components(), dark=True)[1] == 0, hx
+        da = derive_dark(parser().parse_args(["--brand", hx, "--dark", "--dark-brand", "accept"]), c, i)[0]
+        assert da["primary-fill"] == da["primary"] and da["on-primary"].endswith("-900}"), "accept: one step everywhere, as before"
+    assert derive(parser().parse_args(["--brand", "#2B2B2E"]))[0]["primary"] == "{colors.gray-900}", "the accent is the brand when it passes"
+    c1 = parser().parse_args(["--brand", "#FDE68A", "--dark"])
+    assert derive_dark(c1, *derive(c1))[1]["note"] == "", "a pale brand passing on every dark surface needs no question"
+    for hx in ("#2B2B2E", "#000000", "#58585B", "#6E6E72", "#1D4ED8", "#FDE68A", "#7C3AED"):  # visited: distinct from the accent states, 4.5:1, gray included
+        ak = parser().parse_args(["--brand", hx, "--dark", "--dark-brand", "keep"])
+        c, i = derive(ak)
+        dk = derive_dark(ak, c, i)[0]
+        for col, surfs in ((c, ["surface"]), (dk, ["surface"] + list(LEVELS))):
+            lv, st = resolve(col, col["link-visited"]), [resolve(col, col[k]) for k in ("primary", "primary-hover", "primary-pressed")]
+            assert lv not in st and abs(to_oklch(lv)[0] - to_oklch(st[0])[0]) + abs(to_oklch(lv)[1] - to_oklch(st[0])[1]) > 0.02, (hx, lv, st)
+            assert all(contrast(lv, resolve(col, col[x])) >= 4.5 for x in surfs), (hx, lv)
+    assert resolve(c, c["link-visited"]) != resolve(c, c["primary"]) and visited(color_scale("#2B2B2E")[0], (9, 8, 7), [colors["neutral-50"]]) == "#6E6E72"
+    assert check(dict(colors, **{"primary-fill-hover": colors["primary-fill"]}), components())[1][4], "fill states must stay distinct"
+    assert check(dict(colors, **{"on-primary": "{colors.blue-600}"}), [("x", "primary-fill", "on-primary")])[0][4], "content family on the fill"
+    bad = dict(colors, **{"primary-fill-border": "{colors.blue-50}"})  # selected control boundary below 3:1: must fail
+    assert report(bad, components())[1] == 1
+    c7 = derive(parser().parse_args(["--brand", "#1D4ED8"]))[0]  # brand at 700: kept as the accent, hover 800, pressed 900, visited desaturated
+    assert (c7["primary"], c7["primary-hover"], c7["primary-pressed"]) == ("{colors.blue-700}", "{colors.blue-800}", "{colors.blue-900}")
+    assert c7["link-visited"].startswith("#") and report(c7, components())[1] == 0
     bad = dict(colors, **{"on-danger-container": "{colors.red-600}"})  # alert content on a light fill below step 700: must fail on its 3 states
     assert sum(1 for n, _, _, _, w in check(bad, components()) if n.startswith("alert-danger") and w) == 3
     assert (colors["danger-container-pressed"], colors["warning-container"]) == ("{colors.red-200}", "{colors.orange-50}")
@@ -891,7 +1073,7 @@ def selftest():
         dark, dinfo = derive_dark(ad, colors, info)
         light = dict(colors)
         add_dark_roles(light)
-        assert list(light) == list(dark) and len(dark) == 50 + 43 + 6, "same roles in both files"
+        assert list(light) == list(dark) and len(dark) == 50 + 49 + 6, "same roles in both files"
         assert report(light, components())[1] == 0 and report(dark, dark_components(), dark=True)[1] == 0, tint
         assert dinfo["idx"]["brand"] == 4 and dark["primary-hover"] == "{colors.blue-300}" and dark["primary-pressed"] == "{colors.blue-200}"
         assert resolve(dark, "{colors.scrim}") != resolve(dark, dark["surface"]) and lum(resolve(dark, "{colors.scrim}")) < lum(dark["surface"])
@@ -943,7 +1125,8 @@ def parser():
     p.add_argument("--icons", default="outlined, Material Symbols", help='"<style>, <library>"')
     p.add_argument("--dark", action="store_true", help="also generate the dark mode: DESIGN.dark.md and a tokens.css with a dark block")
     p.add_argument("--dark-tint", default="slightly-tinted", choices=("slightly-tinted", "neutral"), help="dark surfaces: weak tint of the theme color, or pure gray")
-    p.add_argument("--dark-brand", choices=("accept", "keep"), help="brand color failing in dark mode: accept the proposed palette step, or refuse (pairs reported failing)")
+    p.add_argument("--dark-brand", choices=("accept", "keep"), help="brand color failing in dark mode: accept the proposed palette step everywhere, or keep your color as the solid fill "
+                        "(the proposed step serves the brand elements without a fill; if no content color passes on your color, it is kept everywhere and the failing pairs are reported)")
     p.add_argument("--dark-out", help="DESIGN.dark.md path (next to the DESIGN.md if not given; none with --out -)")
     p.add_argument("--out", help="output file, - for stdout (DESIGN.md, or palettes.md with --palettes if not given)")
     p.add_argument("--css", help="tokens.css path (tokens.css next to the DESIGN.md if not given; none with --out -)")
@@ -1004,7 +1187,7 @@ def main(argv=None):
                 fd = os.path.join(os.path.dirname(css), "fonts", provided_font(a.font)[1].split("/")[0])
                 shutil.copytree(os.path.join(FONTS_DIR, os.path.basename(fd)), fd, dirs_exist_ok=True)
                 print("Wrote " + fd)
-        for w in color_warnings(a, colors, info):
+        for w in color_warnings(a, colors, info) + (brand_notes(a, dark, dinfo["fill"], True) if dark else []):
             print(w)
     if out == "-":
         print(text)

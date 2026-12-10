@@ -56,6 +56,12 @@ colors:
   on-primary: "{colors.blue-900}"
   primary-hover: "{colors.blue-300}"
   primary-pressed: "{colors.blue-200}"
+  primary-fill: "{colors.blue-400}"
+  primary-fill-hover: "{colors.blue-300}"
+  primary-fill-pressed: "{colors.blue-200}"
+  primary-fill-border: "{colors.primary-fill}"
+  primary-fill-border-hover: "{colors.primary-fill-hover}"
+  primary-fill-border-pressed: "{colors.primary-fill-pressed}"
   primary-container: "{colors.blue-900}"
   on-primary-container: "{colors.blue-200}"
   primary-container-hover: "{colors.blue-800}"
@@ -127,13 +133,13 @@ typography:
     letterSpacing: 0px
 components:
   button-filled:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.primary-fill}"
     textColor: "{colors.on-primary}"
   button-filled-hover:
-    backgroundColor: "{colors.primary-hover}"
+    backgroundColor: "{colors.primary-fill-hover}"
     textColor: "{colors.on-primary}"
   button-filled-pressed:
-    backgroundColor: "{colors.primary-pressed}"
+    backgroundColor: "{colors.primary-fill-pressed}"
     textColor: "{colors.on-primary}"
   button-tonal:
     backgroundColor: "{colors.primary-container}"
@@ -223,7 +229,7 @@ components:
     backgroundColor: "{colors.surface-level-5}"
     textColor: "{colors.focus-ring}"
   badge-primary:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.primary-fill}"
     textColor: "{colors.on-primary}"
   badge-danger:
     backgroundColor: "{colors.danger}"
@@ -283,31 +289,31 @@ components:
     backgroundColor: "{colors.surface-level-5}"
     textColor: "{colors.focus-ring}"
   checkbox-selected:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.primary-fill}"
     textColor: "{colors.on-primary}"
   checkbox-selected-hover:
-    backgroundColor: "{colors.primary-hover}"
+    backgroundColor: "{colors.primary-fill-hover}"
     textColor: "{colors.on-primary}"
   checkbox-selected-pressed:
-    backgroundColor: "{colors.primary-pressed}"
+    backgroundColor: "{colors.primary-fill-pressed}"
     textColor: "{colors.on-primary}"
   radio-selected:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.primary-fill}"
     textColor: "{colors.on-primary}"
   radio-selected-hover:
-    backgroundColor: "{colors.primary-hover}"
+    backgroundColor: "{colors.primary-fill-hover}"
     textColor: "{colors.on-primary}"
   radio-selected-pressed:
-    backgroundColor: "{colors.primary-pressed}"
+    backgroundColor: "{colors.primary-fill-pressed}"
     textColor: "{colors.on-primary}"
   switch-on:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.primary-fill}"
     textColor: "{colors.on-primary}"
   switch-on-hover:
-    backgroundColor: "{colors.primary-hover}"
+    backgroundColor: "{colors.primary-fill-hover}"
     textColor: "{colors.on-primary}"
   switch-on-pressed:
-    backgroundColor: "{colors.primary-pressed}"
+    backgroundColor: "{colors.primary-fill-pressed}"
     textColor: "{colors.on-primary}"
   slider:
     backgroundColor: "{colors.surface-level-5}"
@@ -449,7 +455,7 @@ Dark mode of Design System, applied under `data-theme="dark"`. It has the same r
 
 ## Colors
 
-The five primitive scales are the same as in DESIGN.md, except `neutral-900`, darker here so that `scrim` (`neutral-900`, as in DESIGN.md) dims the dark page; each role takes the step that suits the dark mode. Surfaces are gray with a weak, constant tint of the theme color: `surface` is #0F1216 and each level is a notch lighter, up to `surface-level-5` (#2C2F34). The accent `default` step is the first step from 300 to 600 searched from the lightest, reaching 4.5:1 on `surface-level-5` and against its content: here `blue-400` (brand), `red-300` (danger), `green-300` (success) and `orange-300` (warning). Hover is `default` minus 1 step and pressed is `default` minus 2 steps, stopped at 50: each state is lighter than the previous one. Content on an accent fill (`on-primary`, `on-danger`, `on-success`, `on-warning`) is step 900 of the same scale. Tonal containers use steps 900, 800 and 700 (enabled, hover, pressed), with content searched among steps 200, 100 and 50. Text is `on-surface`, a neutral step 200, 100 or 50; `on-surface-muted` and `outline` (3:1) are checked on `surface-level-5`. The tooltip is inverted: `inverse-surface` is a light neutral step with a dark `on-inverse-surface`. `scrim` is the veil behind the dialog.
+The five primitive scales are the same as in DESIGN.md, except `neutral-900`, darker here so that `scrim` (`neutral-900`, as in DESIGN.md) dims the dark page; each role takes the step that suits the dark mode. Surfaces are gray with a weak, constant tint of the theme color: `surface` is #0F1216 and each level is a notch lighter, up to `surface-level-5` (#2C2F34). The accent `default` step is the first step from 300 to 600 searched from the lightest, reaching 4.5:1 on `surface-level-5` and against its content: here `blue-400` (brand), `red-300` (danger), `green-300` (success) and `orange-300` (warning). Hover is `default` minus 1 step and pressed is `default` minus 2 steps (a brand color kept at step 100 or 50 moves to the darker steps instead). The brand color itself is the brand `default` when its three states reach 4.5:1 on every surface. Content on an accent fill (`on-danger`, `on-success`, `on-warning`) is step 900 of the same scale. The brand color as entered is the solid fill of the elements that carry content: the filled button, the selected checkbox, radio button and switch, and the count and status badges (`primary-fill`, `primary-fill-hover`, `primary-fill-pressed`, with `on-primary` checked at 4.5:1 on all three). Here they are `blue-400`, `blue-300` and `blue-200` with `blue-900` content (no content color passes on the brand color and its states, so the fill follows `primary`). `primary` and its states are the accent of the elements without a fill under their content (links, outlined and text buttons, slider, progress, tab indicator, `dot` badge). The selected checkbox, radio button and switch draw their border in `primary-fill-border` (with `-hover` and `-pressed`): the fill itself, or the `primary` states when a fill state is below 3:1 against the surface; here the fill, so no border shows. Tonal containers use steps 900, 800 and 700 (enabled, hover, pressed), with content searched among steps 200, 100 and 50. Text is `on-surface`, a neutral step 200, 100 or 50; `on-surface-muted` and `outline` (3:1) are checked on `surface-level-5`. The tooltip is inverted: `inverse-surface` is a light neutral step with a dark `on-inverse-surface`. `scrim` is the veil behind the dialog.
 
 Brand note: brand #2563EB: proposed step blue-400 accepted.
 
