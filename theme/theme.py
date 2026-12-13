@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a DESIGN.md theme (and a contrast report) from the 10 questionnaire answers.
+"""Generate a DESIGN.md theme (and a contrast report) from the questionnaire answers.
 
 Python 3 standard library only, single file. Rules come from theme/questionnaire.md,
 docs/conventions.md and the component specs in components/.
@@ -1162,7 +1162,7 @@ def selftest():
 
 
 def parser():
-    p = argparse.ArgumentParser(description="Generate a DESIGN.md theme and tokens.css from the 10 questionnaire answers.",
+    p = argparse.ArgumentParser(description="Generate a DESIGN.md theme and tokens.css from the questionnaire answers.",
                                 formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     p.add_argument("--version", action="version", version="%(prog)s " + __version__)
     p.add_argument("--name", default="Design System", help="theme name")

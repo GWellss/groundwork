@@ -14,7 +14,8 @@ Before asking anything, find out which tools you have. Pick the highest level th
 
 ### Level 1: terminal
 
-- You do: ask the questions, run `python3 theme/theme.py` with one option per answer (for example `python3 theme/theme.py --name Acme --brand "#7C3AED" --corners pill --out DESIGN.md`; run it with `--help` to list the options), read the contrast report, run the lint, and fix what they report. The script also writes `tokens.css` next to DESIGN.md; `--css <path>` chooses another path.- You delegate: the color math and the contrast checks, to the script. Do not compute colors by hand.
+- You do: ask the questions, run `python3 theme/theme.py` with one option per answer (for example `python3 theme/theme.py --name Acme --brand "#7C3AED" --corners pill --out DESIGN.md`; run it with `--help` to list the options), read the contrast report, run the lint, and fix what they report. The script also writes `tokens.css` next to DESIGN.md; `--css <path>` chooses another path.
+- You delegate: the color math and the contrast checks, to the script. Do not compute colors by hand.
 - Theme (answer to `theme`): light only, no option; both, `--dark`; dark only, `--dark-only`. If the answer includes a dark theme (both or dark only), also add `--dark-tint slightly-tinted|neutral` (answer to `dark-tint`); with `--dark`, add `--dark-out <path>` to choose the path of `DESIGN.dark.md`. Follow "Dark mode" below for `--dark-brand`.
 - Script exit codes: `0` all pairs pass; `1` at least one pair fails; `2` a color is unusable and the script proposes an alternative (follow "When a color cannot reach AA"; in dark mode, follow "Dark mode").
 - Done when: exit code `0`, and the lint reports 0 errors and 0 `contrast-ratio` warnings (see the Output procedure).
