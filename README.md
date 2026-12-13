@@ -67,11 +67,11 @@ mkdir -p my-theme
 python3 theme/theme.py --name Acme --brand "#7C3AED" --corners rounded --dark --dark-brand accept --out my-theme/DESIGN.md
 ```
 
-The script does not create the output folder, hence the `mkdir`. It prints the contrast report, and writes `my-theme/DESIGN.md`, `my-theme/tokens.css`, `my-theme/preview.html` and, because of `--dark` (both themes), `my-theme/DESIGN.dark.md`. Without `--dark` you get the light theme only; `--dark-only` gives a single `DESIGN.md` with the dark values. `--dark-brand accept` accepts the nearest palette step if your brand color is too dark for a dark background (usual brand colors are); use `keep` to refuse it and have the failing pairs reported. Writing the component code is up to you, from the specs in `components/`.
+The script does not create the output folder, hence the `mkdir`. It prints the contrast report, and writes `my-theme/DESIGN.md`, `my-theme/tokens.css`, `my-theme/preview.html` (copied only when `preview.html` is next to the script; otherwise the script prints a `Note:` saying so) and, because of `--dark` (both themes), `my-theme/DESIGN.dark.md`. Without `--dark` you get the light theme only; `--dark-only` gives a single `DESIGN.md` with the dark values. `--dark-brand accept` accepts the nearest palette step if your brand color is too dark for a dark background (usual brand colors are); use `keep` to refuse it and have the failing pairs reported. Writing the component code is up to you, from the specs in `components/`.
 
 ### Preview page
 
-Each time it runs, the theme script copies `theme/preview.html` next to `tokens.css` (same folder as `--out` or `--css`). Open `preview.html` from that folder by double-clicking it, or with a `file://` address: no server is needed. The page reads only `tokens.css` (relative link) and shows your theme at a glance:
+Each time it runs, the theme script copies `theme/preview.html` next to `tokens.css` (same folder as `--out` or `--css`), when `preview.html` is next to the script; if not, it prints a `Note:` and the page is to be taken from the repository. Open `preview.html` from that folder by double-clicking it, or with a `file://` address: no server is needed. The page reads only `tokens.css` (relative link) and shows your theme at a glance:
 
 - the foundations (colors, typography, spacing, radius, elevation);
 - the 24 components with their variants, sizes and states side by side (hover, pressed and focus are forced for display with `data-demo-state`; overlays are shown open, in place);
@@ -85,7 +85,7 @@ The CSS embedded in the page is demo CSS, written only to display the tokens. It
 
 `--font` sets the interface font. Without it, the theme uses `system-ui`. It accepts one family or a stack separated by commas (for example `"Inter, system-ui"`): families are quoted, generic names stay bare, duplicates are removed, and a consistent fallback is kept.
 
-The kit bundles one font, Allo, as an option (recommended in the questionnaire, not the default). With `--font Allo` (case-insensitive), the script writes an `@font-face` at the top of `tokens.css` and copies `fonts/allo/` (`AlloVariableFriendly.woff2`, weights 100 to 900, and `OFL.txt`) next to `tokens.css`. Allo covers accented Latin, French included, but not Greek or Cyrillic. For any other font, the script writes only the name: your team must load the font. `DESIGN.md` keeps the font as typed.
+The kit bundles one font, Allo, as an option (recommended in the questionnaire, not the default). With `--font Allo` (case-insensitive), the script writes an `@font-face` at the top of `tokens.css` and copies `fonts/allo/` (`AlloVariableFriendly.woff2`, weights 100 to 900, and `OFL.txt`) next to `tokens.css`, when they are next to the script (if the script was run alone, it prints a `Note:` and you get them from the repository). Allo covers accented Latin, French included, but not Greek or Cyrillic. For any other font, the script writes only the name: your team must load the font. `DESIGN.md` keeps the font as typed.
 
 The options that apply the questionnaire choices are described in [theme/questionnaire.md](theme/questionnaire.md). To regenerate the examples of this repository, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

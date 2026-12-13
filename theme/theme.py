@@ -802,7 +802,8 @@ The `components` entries declare one `backgroundColor` and `textColor` pair per 
 
 
 GENERIC = ("serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded", "math", "emoji", "fangsong")
-FONTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.sep, "nonexistent-kit-dir")  # no __file__ (pasted text): kit files are absent
+FONTS_DIR = os.path.join(HERE, "fonts")
 
 
 def font_stack(font):
@@ -968,7 +969,7 @@ def palettes_md():
 
 # ---------- entry point ----------
 
-PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "preview.html")
+PREVIEW = os.path.join(HERE, "preview.html")
 
 
 def selftest():
@@ -1158,6 +1159,19 @@ def selftest():
     assert "--color-surface: %s;" % dark_surfaces(parser().parse_args([]))[0].lower() in run("--dark-only")[2]["tokens.css"].lower(), "dark surface in :root"
     with contextlib.redirect_stdout(io.StringIO()):
         assert main(["--dark-only", "--brand", "#2563EB", "--dark-brand", "keep", "--out", "-"]) != 2, "--dark-brand keep still honored"
+    import subprocess, shutil as sh  # the script alone (no kit files next to it): deliverables written, Note printed, exit 0
+    with tempfile.TemporaryDirectory() as d:
+        sh.copyfile(os.path.abspath(__file__), os.path.join(d, "theme.py"))
+        for i, args in enumerate(([], ["--dark-only"], ["--font", "Allo"])):
+            o = os.path.join(d, "o%d" % i)
+            os.mkdir(o)
+            r = subprocess.run([sys.executable, os.path.join(d, "theme.py"), *args, "--out", os.path.join(o, "DESIGN.md")], capture_output=True, text=True)
+            assert r.returncode == 0 and {"DESIGN.md", "tokens.css"} <= set(os.listdir(o)) and "Note: preview.html" in r.stdout, (args, r.stdout, r.stderr)
+            assert r.stdout.rstrip().splitlines()[-1].startswith("Note: preview.html") and ("fonts/allo/" in r.stdout) == (args == ["--font", "Allo"]), r.stdout
+        g = {"__name__": "pasted"}  # pasted text: no __file__
+        exec(compile(open(os.path.abspath(__file__), encoding="utf-8").read(), "pasted", "exec"), g)
+        with tempfile.TemporaryDirectory() as o, contextlib.redirect_stdout(io.StringIO()) as buf:
+            assert g["main"](["--out", os.path.join(o, "DESIGN.md")]) == 0 and "tokens.css" in os.listdir(o) and "Note: preview.html" in buf.getvalue()
     print("selftest ok")
 
 
@@ -1199,6 +1213,7 @@ def main(argv=None):
             p.error("--%s must be a hex code like #2563EB" % k)
         setattr(a, k, getattr(a, k).upper())
     out = a.out or ("palettes.md" if a.palettes else "DESIGN.md")
+    miss_note = None
     if a.palettes:
         text, rep, rc = palettes_md(), "", 0
     else:
@@ -1236,28 +1251,45 @@ def main(argv=None):
             if dinfo["note"]:
                 print("Note: " + dinfo["note"])
         rc = int(bad > 0)
+        if out != "-":  # the deliverables come first: a missing kit file below must never lose them
+            with open(out, "w", encoding="utf-8") as f:
+                f.write(text)
+            print("Wrote " + out)
         css = a.css or (None if out == "-" else os.path.join(os.path.dirname(out), "tokens.css"))
         if css:
             with open(css, "w", encoding="utf-8") as f:
                 f.write(tokens_css(a, dark, dark_only=True) if a.dark_only else tokens_css(a, colors, dark))
             print("Wrote " + css)
+            missing = []  # kit files next to the script; absent when theme.py is run alone
             pv = os.path.join(os.path.dirname(css), "preview.html")  # the demo page reads tokens.css next to it
-            shutil.copyfile(PREVIEW, pv)
-            print("Wrote " + pv)
+            if os.path.isfile(PREVIEW):
+                shutil.copyfile(PREVIEW, pv)
+                print("Wrote " + pv)
+            else:
+                missing.append("preview.html")
             if provided_font(a.font):  # the @font-face in tokens.css points to fonts/allo/ next to it
                 fd = os.path.join(os.path.dirname(css), "fonts", provided_font(a.font)[1].split("/")[0])
-                shutil.copytree(os.path.join(FONTS_DIR, os.path.basename(fd)), fd, dirs_exist_ok=True)
-                print("Wrote " + fd)
+                if os.path.isdir(os.path.join(FONTS_DIR, os.path.basename(fd))):
+                    shutil.copytree(os.path.join(FONTS_DIR, os.path.basename(fd)), fd, dirs_exist_ok=True)
+                    print("Wrote " + fd)
+                else:
+                    missing.append("fonts/%s/" % os.path.basename(fd))
+            if missing:
+                miss_note = "Note: %s %s not copied (the script was run without the kit files next to it); get %s from the Groundwork repository." % (
+                    " and ".join(missing), "were" if len(missing) > 1 else "was", "them" if len(missing) > 1 else "it")
+                print(miss_note)
         for w in (not a.dark_only) * color_warnings(a, colors, info) + (brand_notes(a, dark, dinfo["fill"], True) if dark else []):
             print(w)
     if out == "-":
         print(text)
-    else:
+    elif a.palettes:
         with open(out, "w", encoding="utf-8") as f:
             f.write(text)
         print("Wrote " + out)
     if rep:
         print(rep)
+    if miss_note:  # repeated last so it is not lost under the contrast report
+        print(miss_note)
     return rc
 
 

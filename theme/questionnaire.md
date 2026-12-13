@@ -25,6 +25,7 @@ Before asking anything, find out which tools you have. Pick the highest level th
 - You do: ask the questions, paste the content of `theme/theme.py` into the sandbox, call its `main([...])` function with the same options as Level 1, read the contrast report, and give the resulting DESIGN.md and `tokens.css` to the user.
 - You delegate: the color math and the contrast checks, to the script. The lint CLI is not available, so the script report is the validation.
 - Same exit codes and same theme and dark mode options as Level 1 (with `--dark`, `DESIGN.dark.md` is given to the user as a second file).
+- When the script is pasted alone, it cannot copy `preview.html` and `fonts/allo/`: it prints a `Note:` (and repeats it at the end) saying so. Relay it to the user in plain words: the demo page and the Allo font files are not delivered, and they can get them from the Groundwork repository (https://github.com/GWellss/groundwork). If Allo was chosen, tell them that without `fonts/allo/` next to `tokens.css`, the browser shows the fallback font (system-ui).
 - Done when: exit code `0` and the report shows every pair passing. Tell the user that the lint was not run, and that they can run it later with a terminal.
 
 ### Level 3: no tools
@@ -98,7 +99,7 @@ The template shows the Level 1 version. At other levels, move `← that's me` to
 | `brand` | What is your main brand color? Give a hex code or a color name. (default: `#2563EB`, a blue) |
 | `status` | The kit uses a red (`#DC2626`) for destructive actions and errors such as delete, a green (`#15803D`) for success such as a completed or paid status, and an amber-orange (`#B45309`) for warnings such as a status that needs attention soon. Keep these three, or change some? (default: keep all three) |
 | `neutral` | Which tint should grays and backgrounds have: neutral, warm, cool, or tinted with your brand color? (default: neutral) |
-| `font` | Which font should the interface use? Allo is recommended: it is bundled with the kit (open license, nothing to load by hand), but it covers Latin scripts only, so choose another font if your product needs other writing systems. Any other font must be loaded by your team. You can also give a stack separated by commas. (default: the system UI font) |
+| `font` | Which font should the interface use? Allo is recommended: it is bundled with the kit (open license, nothing to load by hand), but it covers Latin scripts only, so choose another font if your product needs other writing systems. Any other font must be loaded by your team. (Level 2 only: with Allo, the font files are not delivered with the theme; you get them from the Groundwork repository.) You can also give a stack separated by commas. (default: the system UI font) |
 | `corners` | How rounded should corners be: sharp, soft, rounded, or pill? (default: soft) |
 | `density` | How dense should controls be: compact, default, or comfortable? (default: default) |
 | `icons` | Which icon style and library? For example outlined, filled, or rounded, from Material Symbols or Lucide. (default: outlined, Material Symbols) |
@@ -351,10 +352,18 @@ Applies only if the user answered `both` or `dark only` to `theme`; with `light 
 
 - Surfaces: `slightly-tinted` (default) gives dark backgrounds with a weak, constant tint of the theme color; `neutral` gives pure gray. Do not describe the levels in numbers to the user: say "backgrounds get a little lighter at each elevation level".
 - Dark only (`--dark-only`): the brand color entered is the one the user sees on a dark background. Do not ask the `--dark-brand` question by default: the script adjusts the brand color automatically, only if the contrast requires it, and prints a `Note:` line, which you relay in plain words with both hex codes. The `--dark-brand accept|keep` option stays available if the user asks for it.
-- Both (`--dark`), brand color: never change it without the user's agreement. A proposal is a normal, expected case, not an error: the trial showed that no usual brand color, not even the common blues, passes as is in dark mode as a text color, because it is too dark for a dark background. Say so to the user, so that the proposal does not read as a failure of their choice. If the script reports that the brand color does not pass in dark mode (exit code `2`, with a proposed palette step), show the proposal to the user in plain words, with both hex codes, and offer two choices, worded with what the script says keeping gives:
-  - accept the proposed shade everywhere (`--dark-brand accept`): buttons, checkboxes, links and every other brand element use it in dark mode;
-  - keep their color (`--dark-brand keep`): when the script says it can, their exact color stays the fill of buttons, checkboxes, radio buttons, switches and badges, and the proposed shade is used only for links, text buttons, sliders and the other brand elements without a fill. For example (illustrative values): "In dark mode your black #2B2B2E stays the color of your buttons, with light text; links use the lighter gray #9E9EA1 so they stay readable on the dark background." A brand color that is readable on every dark background (a pale yellow, for example) needs no question: it is kept everywhere. When the script says no text color reads on their color (a mid-tone such as the default blue), say that keeping it makes some elements hard to read, and relay the failing pairs the script then reports, never hide them.
-  Wait for the answer before running again.
+- Both (`--dark`), brand color: never change it without the user's agreement. In order:
+  1. When it happens: the script reports that the brand color does not pass in dark mode (exit code `2`, with a proposed palette step). No file is written yet.
+  2. Tell the user, in plain words, that this is a normal, expected case and not a failure of their choice: no usual brand color, not even the common blues, passes as is as a text color on a dark background, because it is too dark for it.
+  3. Show the proposal with both hex codes and offer two choices, worded with what the script says keeping gives:
+     - accept the proposed shade everywhere (`--dark-brand accept`): buttons, checkboxes, links and every other brand element use it in dark mode;
+     - keep their color (`--dark-brand keep`): when the script says it can, their exact color stays the fill of buttons, checkboxes, radio buttons, switches and badges, and the proposed shade is used only for links, text buttons, sliders and the other brand elements without a fill. When the script says no text color reads on their color (a mid-tone such as the default blue), say that keeping it makes some elements hard to read, and relay the failing pairs the script then reports, never hide them.
+  4. Wait for the answer, whichever the choice, before running the script again.
+  5. Run it again with `--dark-brand accept` or `--dark-brand keep`.
+
+  Example of the keep choice (illustrative values): "In dark mode your black #2B2B2E stays the color of your buttons, with light text; links use the lighter gray #9E9EA1 so they stay readable on the dark background."
+
+  A brand color that is readable on every dark background (a pale yellow, for example) needs no question: it is kept everywhere.
 - Activation (both only): the kit does not switch between light and dark. Tell the user that the dark mode applies under the attribute `data-theme="dark"`, which their application sets (and removes) itself. Without the attribute, the light values apply. With dark only, there is nothing to activate: the dark values are in `:root`, with no `data-theme` attribute.
 - Files, both: `DESIGN.md` stays the light theme; `DESIGN.dark.md` holds the dark values, with the same role names. `tokens.css` gets a second block under `[data-theme="dark"]`.
 - Files, one theme only (light only or dark only): a single complete `DESIGN.md`, in the same format, with only the values differing (dark values for dark only). No `DESIGN.dark.md`; `tokens.css` has a single `:root` block.
@@ -392,7 +401,8 @@ Summary template:
 | Choice | Result |
 |---|---|
 | Name | the name |
-| Brand color | base hex, used as is for buttons (or the step used instead), and the shade used for links; if the script adjusted the color (dark only, or the dark values with both), the entered color and the color really used, with both hex codes |
+| Brand color (light) | the entered hex, used as is for buttons (or the step used instead), and the shade of links if it differs; absent with dark only |
+| Brand color (dark) | only if a dark theme is produced: the color used in dark mode; if the script adjusted it, the entered color and the color used, with both hex codes |
 | Danger color | base hex, and the step used for buttons |
 | Grays | the tint |
 | Font | the font |
@@ -409,7 +419,7 @@ Summary template:
 | Theme | light only, dark only, or both |
 | Dark mode | only with a dark theme: tinted or neutral dark backgrounds, brand color kept or adjusted; with both, activated by `data-theme="dark"`; with dark only, the dark values are the default |
 
-For the brand color line, the script message tells which case applies: a `Note:` line (step 8) for a brand color adjusted in dark mode, a `Warning:` line (step 7) for the danger, success or warning button colors.
+For the two brand color lines, the script message tells which case applies: a `Note:` line (step 8) for a brand color adjusted in dark mode, which goes in the (dark) line; a `Warning:` line (step 7) for the danger, success or warning button colors, which goes in the line of that color.
 
 Add one line on the validation: Level 1, the lint passed (0 errors, 0 contrast warnings); Level 2, the script report passed and the lint was not run; Level 3, the contrast was not verified and the pairs to check are listed.
 
