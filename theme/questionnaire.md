@@ -31,7 +31,7 @@ Before asking anything, find out which tools you have. Pick the highest level th
 ### Level 3: no tools
 
 - Never compute a color, a contrast ratio, or a scale yourself, even approximately. Every color value comes from `theme/palettes.md`.
-- You do: ask the questions. Replace the `brand` question with "Choose the range closest to your brand color" among the 14 ranges of `theme/palettes.md`. For the `status` question, the defaults are the ranges `red` (danger), `green` (success) and `amber` (warning); the user keeps them or, for each color to change, chooses the closest range among the 14. The hex codes of the Questions table are the Level 1 and 2 values: at this level, show the user the color names (red, green, amber) and say that the exact shades come from the precomputed ranges, close to those hex codes. If the user gives a hex code, propose the closest range and say that the match is approximate. For the `neutral` question, map the answer to a range of `theme/palettes.md`: neutral → `gray`, warm → `warm-gray`, cool → `cool-gray`. Do not offer the "tinted with the brand color" option at this level, because no precomputed range exists for it: propose only the other three, and if the user wants a tinted gray, say that it requires Level 1 or Level 2. Take density, corners, and typography from the default tables below. Copy the precomputed steps (`default`, `hover`, `pressed`, and the other steps of the range) into the DESIGN.md. The brand fill of `docs/conventions.md` ("Brand fill") does not apply at this level, because the precomputed ranges do not hold the exact brand color: `primary-fill`, `primary-fill-hover` and `primary-fill-pressed` copy the `default`, `hover` and `pressed` rows, `on-primary` is white, and `primary-fill-border`, `primary-fill-border-hover` and `primary-fill-border-pressed` are `{colors.primary-fill}`, `{colors.primary-fill-hover}` and `{colors.primary-fill-pressed}`. Tell the user that buttons use the precomputed shade, and that the exact brand color is used as is only at Levels 1 and 2. For the neutral-derived colors, use the range chosen for `neutral` (`gray`, `warm-gray`, or `cool-gray`): `on-surface` is the `on-container` row of that range (step `700`, searched against steps `50`, `100`, `200`, which are `surface`, `neutral-subtle-hover`, and `neutral-subtle-pressed`); `neutral-subtle-hover` is step `100`, `neutral-subtle-pressed` is step `200`, `inverse-surface` is step `900`, and `on-inverse-surface` is white. Name the copied scale `neutral` in the DESIGN.md. If a value needed here is missing from `theme/palettes.md`, say so to the user instead of computing it.
+- You do: ask the questions. Replace the `brand` question with the wording of "Wording by level", which offers the 14 ranges of `theme/palettes.md`. For the `status` question, the defaults are the ranges `red` (danger), `green` (success) and `amber` (warning); the user keeps them or, for each color to change, chooses the closest range among the 14. The hex codes of the Questions table are the Level 1 and 2 values: at this level, show the user the color names (red, green, amber) and say that the exact shades come from the precomputed ranges, close to those hex codes. If the user gives a hex code, propose the closest range and say that the match is approximate. For the `neutral` question, map the answer to a range of `theme/palettes.md`: neutral → `gray`, warm → `warm-gray`, cool → `cool-gray`. Do not offer the "tinted with the brand color" option at this level, because no precomputed range exists for it (see "Wording by level"); if the user asks for a tinted gray anyway, say that it requires Level 1 or Level 2. Take density, corners, and typography from the default tables below. Copy the precomputed steps (`default`, `hover`, `pressed`, and the other steps of the range) into the DESIGN.md. The brand fill of `docs/conventions.md` ("Brand fill") does not apply at this level, because the precomputed ranges do not hold the exact brand color: `primary-fill`, `primary-fill-hover` and `primary-fill-pressed` copy the `default`, `hover` and `pressed` rows, `on-primary` is white, and `primary-fill-border`, `primary-fill-border-hover` and `primary-fill-border-pressed` are `{colors.primary-fill}`, `{colors.primary-fill-hover}` and `{colors.primary-fill-pressed}`. Tell the user that buttons use the precomputed shade, and that the exact brand color is used as is only at Levels 1 and 2. For the neutral-derived colors, use the range chosen for `neutral` (`gray`, `warm-gray`, or `cool-gray`): `on-surface` is the `on-container` row of that range (step `700`, searched against steps `50`, `100`, `200`, which are `surface`, `neutral-subtle-hover`, and `neutral-subtle-pressed`); `neutral-subtle-hover` is step `100`, `neutral-subtle-pressed` is step `200`, `inverse-surface` is step `900`, and `on-inverse-surface` is white. Name the copied scale `neutral` in the DESIGN.md. If a value needed here is missing from `theme/palettes.md`, say so to the user instead of computing it.
 - Elevation: copy the default table of "Elevation" below; it needs no computation.
 - Theme: never ask `theme` or `dark-tint`. Only a light theme is possible at this level, and the welcome message says so (see "Welcome message"). Deliver the light `DESIGN.md`. If the user asks for a dark theme anyway, answer that it requires Level 1 or Level 2 (an assistant that can run code), and do not write any dark file: no dark surface or dark step can be copied without a script.
 - `tokens.css`: no script writes it at this level. If code is to be generated, write it by copying the values of the DESIGN.md under the variable names of `docs/implementation.md`, semantic colors resolved to the hex of their step, and the font family followed by the fallback stack of "Typography" below. Copy only; never compute.
@@ -47,7 +47,7 @@ Use the template below. Rules:
 - Put `← that's me` on the line of your own level, and on that line only.
 - Never announce your level as jargon: no "Level 1 path", no bare number, no word "lint". The three descriptions in the template are the only way the levels are named to the user.
 - Language: this kit is written in English, but write the message in the language of the user, as a faithful translation with the same structure and the same meaning. Never force English on the user.
-- Do not write the question count in the message from memory. Count the questions you will really ask from the `## Questions` section, for your level, minus those the user has already answered or that can be deduced. At Levels 1 and 2, `<N>` is that count, `theme` included but not `dark-tint`, and `<N + 1>` adds `dark-tint`, which is asked only if the user chooses a dark theme; the message is read before the user answers `theme`, so it gives the range. Level 3 differs: it replaces the color questions and asks neither `theme` nor `dark-tint`. At Level 3, give `<N>` alone, without a range, replace the sentence "The first question is about the theme: light, dark, or both." by "With me, only a light theme is available; a dark theme needs an assistant that can run code (the first two options above).", and let "Question 1 of <N>" ask the first real question (`name`).
+- Do not write the question count in the message from memory. Count the questions you will really ask from the `## Questions` section, for your level, minus those the user has already answered or that can be deduced. At Levels 1 and 2, `<N>` is that count, `theme` included but not `dark-tint`, and `<N + 1>` adds `dark-tint`, which is asked only if the user chooses a dark theme; the message is read before the user answers `theme`, so it gives the range. Level 3 differs: it replaces the color questions and asks neither `theme` nor `dark-tint`. At Level 3, use the Level 3 template below: `<N>` alone, without a range, and 8 questions.
 
 Template:
 
@@ -78,7 +78,35 @@ Question 1 of <N>: which theme do you want for your interface: light only,
 dark only, or both? (default: light only)
 ```
 
-The template shows the Level 1 version. At other levels, move `← that's me` to your own line. At Level 3, also apply the changes described in the count rule above (theme sentence, `<N>` alone, first question `name`).
+The template shows the Level 1 version. At Level 2, move `← that's me` to your own line. At Level 3, send this version instead:
+
+```
+Welcome to Groundwork! I'll help you create the theme of your design system:
+colors, corners, density, font and icons.
+
+How I'll work depends on what I can do on this computer:
+
+  1. I can run commands
+     The kit's script computes your colors and checks that every text
+     stays readable on its background. Nothing to check on your side.
+
+  2. I can run code, but not commands
+     Same script, but without the extra check of the official format.
+     Your theme will still be readable.
+
+  3. I can't run anything          ← that's me
+     I copy colors computed in advance by the kit. You'll need to check
+     the readability yourself; I'll tell you how.
+
+With me, only a light theme is available. For a dark theme, use an
+assistant that can run code or commands (options 1 or 2).
+
+Next: <N> short questions. Each one has a default: reply "ok" to accept
+it, or "use defaults for the rest" at any time to skip ahead.
+
+Question 1 of <N>: what is the name of your design system? (default: the
+product name if known, otherwise "Design System")
+```
 
 ## Principle
 
@@ -99,11 +127,22 @@ The template shows the Level 1 version. At other levels, move `← that's me` to
 | `brand` | What is your main brand color? Give a hex code or a color name. (default: `#2563EB`, a blue) |
 | `status` | The kit uses a red (`#DC2626`) for destructive actions and errors such as delete, a green (`#15803D`) for success such as a completed or paid status, and an amber-orange (`#B45309`) for warnings such as a status that needs attention soon. Keep these three, or change some? (default: keep all three) |
 | `neutral` | Which tint should grays and backgrounds have: neutral, warm, cool, or tinted with your brand color? (default: neutral) |
-| `font` | Which font should the interface use? Allo is recommended: it is bundled with the kit (open license, nothing to load by hand), but it covers Latin scripts only, so choose another font if your product needs other writing systems. Any other font must be loaded by your team. (Level 2 only: with Allo, the font files are not delivered with the theme; you get them from the Groundwork repository.) You can also give a stack separated by commas. (default: the system UI font) |
+| `font` | Which font should the interface use? Allo is recommended: it is bundled with the kit (open license, nothing to load by hand), but it covers Latin scripts only, so choose another font if your product needs other writing systems. Any other font must be loaded by your team. You can also give a stack separated by commas. (default: the system UI font) |
 | `corners` | How rounded should corners be: sharp, soft, rounded, or pill? (default: soft) |
 | `density` | How dense should controls be: compact, default, or comfortable? (default: default) |
 | `icons` | Which icon style and library? For example outlined, filled, or rounded, from Material Symbols or Lucide. (default: outlined, Material Symbols) |
 | `dark-tint` | Only if `theme` is dark only or both: should dark backgrounds be slightly tinted with your theme color, or neutral gray? (default: slightly tinted) |
+
+### Wording by level
+
+These rows replace the text of the Questions table at the levels named.
+Say only the wording column: never name a level to the user.
+
+| Question | When | Say instead |
+|---|---|---|
+| `neutral` | Level 3 | Which tint should grays and backgrounds have: neutral, warm or cool? (default: neutral) |
+| `font` | Levels 2 and 3 | The question of the table, then add: "If you choose Allo, I can't deliver its font files with your theme: you'll get them from the Groundwork repository. Without them, your interface uses the system font." |
+| `brand` | Level 3 | Choose the range closest to your brand color among the color ranges of the kit. You can also give a hex code: I'll propose the closest range, and the match will be approximate. (default: the blue range) |
 
 | Id | Default | Feeds |
 |---|---|---|
@@ -421,7 +460,7 @@ Summary template:
 
 For the two brand color lines, the script message tells which case applies: a `Note:` line (step 8) for a brand color adjusted in dark mode, which goes in the (dark) line; a `Warning:` line (step 7) for the danger, success or warning button colors, which goes in the line of that color.
 
-Add one line on the validation: Level 1, the lint passed (0 errors, 0 contrast warnings); Level 2, the script report passed and the lint was not run; Level 3, the contrast was not verified and the pairs to check are listed.
+Add one line on the validation, in these words: with a terminal, "the format check passed (0 errors, 0 contrast warnings)"; with code only, "the script's contrast report passed; the format check was not run"; without tools, "the contrast was not verified: here are the pairs to check".
 
 ## When a color cannot reach AA
 
