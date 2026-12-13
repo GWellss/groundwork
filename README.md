@@ -48,7 +48,7 @@ The agent then:
 
 You get a `DESIGN.md` theme, a `tokens.css` file, a `preview.html` page to look at the theme (see "Preview page" below), `DESIGN.dark.md` if you asked for both themes, and the component code. The steps are detailed in "How an agent uses the kit" below.
 
-What the agent can do depends on its tools. With a terminal it runs the theme script and the lint; with code execution only, it runs the script without the lint; with no tools, it copies precomputed colors from [theme/palettes.md](theme/palettes.md) and you check the contrast yourself. See the three levels in [theme/questionnaire.md](theme/questionnaire.md).
+What the agent can do depends on its tools. With a terminal it runs the theme script and the lint; with code execution only, it runs the script without the lint; with no tools, it copies precomputed colors from [theme/palettes.md](theme/palettes.md) and you check the contrast yourself; only a light theme is available in that case. See the three levels in [theme/questionnaire.md](theme/questionnaire.md).
 
 ### Without an agent
 
