@@ -16,11 +16,12 @@ jobs:
           python-version: "3.x"
       - name: Selftest
         run: python3 theme/theme.py --selftest
-      - name: Regenerate examples
+      - name: Regenerate palettes and examples
         run: |
+          python3 theme/theme.py --palettes --out theme/palettes.md
           python3 theme/theme.py --font Allo --out examples/default/DESIGN.md
           python3 theme/theme.py --font Allo --dark --dark-brand accept --out examples/default-dark/DESIGN.md
-      - name: Examples must be up to date
+      - name: Generated files must be up to date
         run: git diff --exit-code
 
   lint:

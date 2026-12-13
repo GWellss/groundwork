@@ -35,7 +35,7 @@ Before asking anything, find out which tools you have. Pick the highest level th
 - Elevation: copy the default table of "Elevation" below; it needs no computation.
 - Theme: never ask `theme` or `dark-tint`. Only a light theme is possible at this level, and the welcome message says so (see "Welcome message"). Deliver the light `DESIGN.md`. If the user asks for a dark theme anyway, answer that it requires Level 1 or Level 2 (an assistant that can run code), and do not write any dark file: no dark surface or dark step can be copied without a script.
 - `tokens.css`: no script writes it at this level. If code is to be generated, write it by copying the values of the DESIGN.md under the variable names of `docs/implementation.md`, semantic colors resolved to the hex of their step, and the font family followed by the fallback stack of "Typography" below. Copy only; never compute.
-- You delegate: the final check, to the user, with an online contrast checker such as WebAIM Contrast Checker (https://webaim.org/resources/contrastchecker/). List the key pairs to check, each with its two hex values: every `components` entry that pairs a background with a text color (including the `chip-*`, `link-*`, `badge-*`, `avatar-default`, `progress-*`, `text-field*`, `search-field-clear*`, `checkbox*`, `radio-selected*`, `switch-on*`, `slider*`, `tab*`, `accordion*`, `menu-*`, `popover`, `dialog`, `alert-*`, `toast*`, `card*` entries and `tooltip-plain`), and at least the `primary` on `surface` pair. Neutral-derived values (`on-surface`, `on-surface-muted`, `neutral-subtle-hover`, `neutral-subtle-pressed`, `inverse-surface`) come from the range chosen for `neutral`, as described in "Semantic color tokens".
+- You delegate: the final check, to the user, with an online contrast checker such as WebAIM Contrast Checker (https://webaim.org/resources/contrastchecker/). List the key pairs to check, each with its two hex values: every entry of the `## Components` section of `theme/palettes.md` (each lists its background and text tokens: resolve both to their hex in the DESIGN.md you wrote), and at least the `primary` on `surface` pair. Neutral-derived values (`on-surface`, `on-surface-muted`, `neutral-subtle-hover`, `neutral-subtle-pressed`, `inverse-surface`) come from the range chosen for `neutral`, as described in "Semantic color tokens".
 - Done when: the DESIGN.md is delivered, the list of pairs to check is given, and you have said that the contrast was copied from precomputed values and not verified in this conversation.
 
 ### Welcome message
@@ -206,8 +206,8 @@ For each of them, apply the content step search of `docs/conventions.md`: test s
 
 Two more colors come from the neutral scale and follow their own rule:
 
-- `on-surface-muted`: placeholder, helper text, counter, affixes, and icons of the text field, and the helper text of the choice controls and the slider, on `surface` only, never on a grayed fill (`neutral-100` and beyond). It is the first step of `600`, then `700`, reaching 4.5:1 against `surface`, and it must differ from `on-surface` (if `600` fails and `700` equals `on-surface`, report it to the user; the script stops with an explicit error).
-- `outline`: the field border (and the chip border, the unselected border and off thumb of the checkbox, radio button, and switch, the slider track, and the border and dividers of the segmented control and the accordion). It is the first step of `500`, then `600`, reaching 3:1 (not 4.5:1: WCAG 1.4.11, non-text) against `surface`. The DESIGN.md lint cannot check this pair; the script does (`outline` row of its report). At Level 3, compute it by hand and list it among the pairs to check.
+- `on-surface-muted`: placeholder, helper text, counter, affixes, and icons of the text field, and the helper text of the choice controls and the slider, on `surface` only, never on a grayed fill (`neutral-100` and beyond). It is the first step of `600`, then `700`, reaching 4.5:1 against `surface`, and it must differ from `on-surface` (if `600` fails and `700` equals `on-surface`, report it to the user; the script stops with an explicit error). At Level 3, copy the `on-surface-muted` row of the "Light mode" block of the chosen gray in `theme/palettes.md`.
+- `outline`: the field border (and the chip border, the unselected border and off thumb of the checkbox, radio button, and switch, the slider track, and the border and dividers of the segmented control and the accordion). It is the first step of `500`, then `600`, reaching 3:1 (not 4.5:1: WCAG 1.4.11, non-text) against `surface`. The DESIGN.md lint cannot check this pair; the script does (`outline` row of its report). At Level 3, copy the `outline` row of the "Light mode" block of the chosen gray in `theme/palettes.md`.
 
 ### State colors
 
@@ -337,7 +337,7 @@ The spacing tokens come from the density table and the constant table. Values ar
 
 ### Components entries
 
-Write every `components` entry listed in the Token contract of each component spec, with only `backgroundColor` and `textColor`. Never add another property (a shadow property included), and never declare a disabled pair. Entries by spec:
+Write every `components` entry listed in the Token contract of each component spec, with only `backgroundColor` and `textColor`. Never add another property (a shadow property included), and never declare a disabled pair. At Level 3, copy the background and text tokens of each entry from the `## Components` section of `theme/palettes.md`. Entries by spec:
 
 | Spec | Entries |
 |---|---|
