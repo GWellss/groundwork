@@ -9,6 +9,7 @@ Usage (terminal):
     python3 theme.py --name Acme --brand "#7C3AED" --corners pill --out DESIGN.md
     python3 theme.py --out DESIGN.md --css tokens.css     # explicit CSS path
     python3 theme.py --dark --out DESIGN.md               # also DESIGN.dark.md and a two-block tokens.css
+    python3 theme.py --dark-only --out DESIGN.md          # dark theme only: one DESIGN.md with the dark values, tokens.css dark in :root
     python3 theme.py --palettes --out palettes.md         # palette reference for agents without tools
     python3 theme.py --selftest
 
@@ -23,6 +24,9 @@ Dark mode (option --dark, off by default): also writes DESIGN.dark.md (--dark-ou
 (light) plus a [data-theme="dark"] block. --dark-tint slightly-tinted|neutral picks the surface tint; --dark-brand
 accept|keep answers the proposal made when the brand color fails in dark mode as a text color (without it the script
 stops, exit 2): accept uses the proposed step everywhere, keep keeps the brand color as the solid fill.
+Dark mode only (--dark-only, implies --dark): no light theme, no DESIGN.dark.md. DESIGN.md is complete and holds the dark values,
+tokens.css holds them in :root. A brand color failing as text on the dark background is adjusted (nearest passing step, message
+printed) unless --dark-brand says otherwise.
 Exit code: 0 ok, 1 a components pair fails 4.5:1, 2 unusable color (nothing written, proposal printed).
 """
 import argparse
@@ -256,7 +260,8 @@ def proposal(hx):
 # ---------- theme ----------
 
 def derive(a):
-    """Return (colors, info). Raise ValueError (unusable color) with the message to show."""
+    """Return (colors, info). Raise ValueError (unusable color) with the message to show.
+    With --dark-only the light palette is only the source of the shared scales: the light button checks do not apply."""
     names = {k: hue_name(getattr(a, k)) for k in ROLES}
     if names["brand"] in (names["danger"], names["success"], names["warning"]):
         names["brand"] = "brand"
@@ -273,7 +278,9 @@ def derive(a):
         # the brand color whose three states pass on the surface is the accent itself (docs/conventions.md, State colors)
         kept = key == "brand" and anchored_accent(scale, scale.index(base), [surface])
         d = scale.index(base) if kept else default_index(scale, surface)
-        problems = [] if kept else issues(scale, d, c, key in ("brand", "danger"))
+        problems = [] if kept or a.dark_only else issues(scale, d, c, key in ("brand", "danger"))
+        if d is None:  # dark only: no light default step, the entered color stands in (the light values are never written)
+            d = scale.index(base)
         if problems:
             raise ValueError("The %s color %s cannot give accessible buttons with white text: %s.\n"
                              "Proposed alternative (same hue, lightness 0.54, highest chroma in sRGB): %s\n"
@@ -387,12 +394,16 @@ def derive_dark(a, light, info):
                         (names[key], STEPS[anchored[1]], names[key], STEPS[p])) if anchored else \
                        ("no content color reaches 4.5:1 on your color and its hover and pressed steps, "
                         "so it is kept everywhere as is and the failing pairs are reported")
-                if a.dark_brand is None:
+                if a.dark_brand is None and a.dark_only:  # no light base to fall back on: adjust the color, tell the user
+                    d, anchored = p, None
+                    note = ("brand %s does not reach 4.5:1 as a text color on the dark background (%.2f:1 on %s): adjusted to %s-%d %s, "
+                            "the nearest step of its palette that passes") % (a.brand, contrast(a.brand, top), top, names[key], STEPS[p], sc[p])
+                elif a.dark_brand is None:
                     raise ValueError("The brand color %s does not pass in dark mode as a text color (%.2f:1 on %s, 4.5:1 needed; its palette step must also keep distinct hover and pressed steps).\n"
                                      "Nearest step of its palette that passes: %s-%d %s (%.2f:1 on %s).\n"
                                      "Accept it with --dark-brand accept (it is then used everywhere), or keep your color with --dark-brand keep: %s." %
                                      (a.brand, contrast(a.brand, top), top, names[key], STEPS[p], sc[p], contrast(sc[p], top), top, keep))
-                if a.dark_brand == "accept":
+                elif a.dark_brand == "accept":
                     d, anchored = p, None
                     note = "brand %s: proposed step %s-%d accepted" % (a.brand, names[key], STEPS[p])
                 else:
@@ -738,6 +749,18 @@ The `components` entries declare one `backgroundColor` and `textColor` pair per 
     return "\n".join(y) + "\n" + body
 
 
+def design_md_dark_only(a, colors, info, dinfo):
+    """DESIGN.md of a dark-only theme: the sections of a light DESIGN.md (typography, layout, shapes, icons, do's and don'ts, spacing and
+    rounded in the front matter), with the dark colors, the dark components and the dark prose for overview, colors, elevation, components."""
+    comps = [(n, lvl(bg), fg) for n, bg, fg in dark_components()]
+    full = design_md(a, colors, {**info, "fill": dinfo["fill"]}, comps).split("\n## ")
+    dk = design_md_dark(a, colors, info, dinfo).split("\n## ")
+    mine = {t.split("\n", 1)[0]: t for t in dk[1:]}
+    out = [full[0].replace("name: " + json.dumps(a.name + " (dark)"), "name: " + json.dumps(a.name))]
+    out += [mine.get(t.split("\n", 1)[0], t) for t in full[1:]]
+    return "\n## ".join(out)
+
+
 def design_md_dark(a, colors, info, dinfo):
     """DESIGN.dark.md: same role names as DESIGN.md, other values. Valid alone: it defines every token it references."""
     q = json.dumps
@@ -751,14 +774,17 @@ def design_md_dark(a, colors, info, dinfo):
     y.append("---")
     tint = "pure gray" if a.dark_tint == "neutral" else "gray with a weak, constant tint of the theme color"
     elev = "\n".join("| `level-%d` | `%s` |" % (i, "surface" if i == 0 else "surface-level-%d" % i) for i in range(6))
+    overview = ("%s is a dark theme, the only theme of this design system: its values apply as they are, with no light mode and no `data-theme` attribute; tokens.css holds them in `:root`. "
+                "Spacing, rounded and icons are defined below." % a.name) if a.dark_only else \
+               ('Dark mode of %s, applied under `data-theme="dark"`. It has the same role names as DESIGN.md and other values; spacing, rounded and icons stay in DESIGN.md.' % a.name)
     body = f"""
 ## Overview
 
-Dark mode of {a.name}, applied under `data-theme="dark"`. It has the same role names as DESIGN.md and other values; spacing, rounded and icons stay in DESIGN.md; typography is repeated because the lint warns on a file without it. Each pair of `components` is checked against `surface-level-5`, the lightest surface.
+{overview} Typography is repeated because the lint warns on a file without it. Each pair of `components` is checked against `surface-level-5`, the lightest surface.
 
 ## Colors
 
-The five primitive scales are the same as in DESIGN.md, except `neutral-900`, darker here so that `scrim` (`neutral-900`, as in DESIGN.md) dims the dark page; each role takes the step that suits the dark mode. Surfaces are {tint}: `surface` is {colors['surface']} and each level is a notch lighter, up to `surface-level-5` ({colors['surface-level-5']}). The accent `default` step is the first step from 300 to 600 searched from the lightest, reaching 4.5:1 on `surface-level-5` and against its content: here `{ni['brand']}-{STEPS[ix['brand']]}` (brand), `{ni['danger']}-{STEPS[ix['danger']]}` (danger), `{ni['success']}-{STEPS[ix['success']]}` (success) and `{ni['warning']}-{STEPS[ix['warning']]}` (warning). Hover is `default` minus 1 step and pressed is `default` minus 2 steps (a brand color kept at step 100 or 50 moves to the darker steps instead). The brand color itself is the brand `default` when its three states reach 4.5:1 on every surface. Content on an accent fill (`on-danger`, `on-success`, `on-warning`) is step 900 of the same scale. {fill_text(colors, dinfo["fill"])} Tonal containers use steps 900, 800 and 700 (enabled, hover, pressed), with content searched among steps 200, 100 and 50. Text is `on-surface`, a neutral step 200, 100 or 50; `on-surface-muted` and `outline` (3:1) are checked on `surface-level-5`. The tooltip is inverted: `inverse-surface` is a light neutral step with a dark `on-inverse-surface`. `scrim` is the veil behind the dialog.{(chr(10) + chr(10) + "Brand note: " + dinfo['note'] + ".") if dinfo['note'] else ""}
+The five primitive scales are {"the shared ones" if a.dark_only else "the same as in DESIGN.md"}, except `neutral-900`, darker here so that `scrim` (`neutral-900`) dims the dark page; each role takes the step that suits the dark mode. Surfaces are {tint}: `surface` is {colors['surface']} and each level is a notch lighter, up to `surface-level-5` ({colors['surface-level-5']}). The accent `default` step is the first step from 300 to 600 searched from the lightest, reaching 4.5:1 on `surface-level-5` and against its content: here `{ni['brand']}-{STEPS[ix['brand']]}` (brand), `{ni['danger']}-{STEPS[ix['danger']]}` (danger), `{ni['success']}-{STEPS[ix['success']]}` (success) and `{ni['warning']}-{STEPS[ix['warning']]}` (warning). Hover is `default` minus 1 step and pressed is `default` minus 2 steps (a brand color kept at step 100 or 50 moves to the darker steps instead). The brand color itself is the brand `default` when its three states reach 4.5:1 on every surface. Content on an accent fill (`on-danger`, `on-success`, `on-warning`) is step 900 of the same scale. {fill_text(colors, dinfo["fill"])} Tonal containers use steps 900, 800 and 700 (enabled, hover, pressed), with content searched among steps 200, 100 and 50. Text is `on-surface`, a neutral step 200, 100 or 50; `on-surface-muted` and `outline` (3:1) are checked on `surface-level-5`. The tooltip is inverted: `inverse-surface` is a light neutral step with a dark `on-inverse-surface`. `scrim` is the veil behind the dialog.{(chr(10) + chr(10) + "Brand note: " + dinfo['note'] + ".") if dinfo['note'] else ""}
 
 ## Elevation & Depth
 
@@ -770,7 +796,7 @@ This theme has no shadow in dark mode: each elevation level has its own surface,
 
 ## Components
 
-The `components` entries are the same as in DESIGN.md, with `surface-level-5` in place of `surface` as background, so the lint checks the most unfavorable surface; four `text-on-level-<n>` entries add the text pair on `surface-level-1` to `surface-level-4`. Disabled pairs are exempt (WCAG 1.4.3) and are not declared.
+The `components` entries declare one `backgroundColor` and `textColor` pair per component state{"" if a.dark_only else ", the same as in DESIGN.md"}, with `surface-level-5` in place of `surface` as background, so the lint checks the most unfavorable surface; four `text-on-level-<n>` entries add the text pair on `surface-level-1` to `surface-level-4`. Disabled pairs are exempt (WCAG 1.4.3) and are not declared.
 """
     return "\n".join(y) + "\n" + body
 
@@ -800,19 +826,20 @@ def provided_font(font):
     return {"allo": ("Allo", "allo/AlloVariableFriendly.woff2")}.get(first)
 
 
-def tokens_css(a, colors, dark=None):
-    """Fixed-name CSS custom properties, values resolved (no nested references). One :root block; with a dark mode, a second block under data-theme="dark"."""
+def tokens_css(a, colors, dark=None, dark_only=False):
+    """Fixed-name CSS custom properties, values resolved (no nested references). One :root block; with a dark mode, a second block under data-theme="dark"; dark only: colors are the dark values and :root holds them."""
     di = DENSITIES.index(a.density)
     v = ["/* %s - generated by theme.py, do not edit by hand." % a.name,
          "   Names: --color-<token>, --spacing-<token>, --rounded-<token>, --typography-<token>-<property>, --elevation-level-<0-5>.",
          "   All values are resolved (no nested references): semantic colors hold the hex of the step they point to." +
-         ("\n   Dark mode: the [data-theme=\"dark\"] block overrides the colors and removes the shadows. */" if dark else " */")]
+         ("\n   Dark mode: the [data-theme=\"dark\"] block overrides the colors and removes the shadows. */" if dark else
+          "\n   Dark mode only: :root holds the dark colors, no shadows. */" if dark_only else " */")]
     pf = provided_font(a.font)
     if pf:  # bundled font: the files are copied to fonts/ next to this file
         v += ["@font-face {", '  font-family: "%s";' % pf[0], '  src: url("fonts/%s") format("woff2");' % pf[1],
               "  font-weight: 100 900;", "  font-style: normal;", "  font-display: swap;", "}", ""]
     v.append(":root {")
-    v += ["  color-scheme: light;"] * bool(dark)
+    v += ["  color-scheme: %s;" % ("dark" if dark_only else "light")] * bool(dark or dark_only)
     v += ["  --color-%s: %s;" % (k, resolve(colors, c)) for k, c in colors.items()]
     v += ["  --spacing-%s: %dpx;" % (k, x[di]) for k, x in SPACING.items()]
     v += ["  --spacing-border-width: 1px;", "  --spacing-focus-ring-width: 2px;", "  --spacing-focus-ring-offset: 2px;"]
@@ -822,7 +849,7 @@ def tokens_css(a, colors, dark=None):
         t = "  --typography-label-%s-" % s
         v += [t + "font-family: %s;" % font_stack(a.font), t + "font-size: %dpx;" % px, t + "font-weight: 500;",
               t + "line-height: %dpx;" % math.floor(px * 1.25 + 0.5), t + "letter-spacing: 0px;"]
-    v += ["  --elevation-%s: %s;" % (l, sh) for l, _, sh in ELEVATION]
+    v += ["  --elevation-%s: %s;" % (l, "none" if dark_only else sh) for l, _, sh in ELEVATION]
     v.append("}")
     if dark:  # no shadow in dark mode: the surface levels carry the depth
         v += ["", '[data-theme="dark"] {', "  color-scheme: dark;"]
@@ -1106,6 +1133,31 @@ def selftest():
     a2 = parser().parse_args(["--danger", "#E11D48"])
     c2, i2 = derive(a2)
     assert color_warnings(a2, c2, i2) and not color_warnings(a, colors, info)
+    # three choices: light only (default), both (--dark), dark only (--dark-only)
+    import contextlib, io, tempfile
+    def run(*args):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()) as buf:
+            rc = main([*args, "--out", os.path.join(d, "DESIGN.md")])
+            return rc, sorted(os.listdir(d)), {f: open(os.path.join(d, f), encoding="utf-8").read() for f in os.listdir(d) if f.endswith((".css", ".md"))}, buf.getvalue()
+    rc, files, got, _ = run()
+    assert rc == 0 and files == ["DESIGN.md", "preview.html", "tokens.css"] and "[data-theme" not in got["tokens.css"] and "color-scheme" not in got["tokens.css"]
+    rc, files, got, _ = run("--dark", "--dark-brand", "accept")
+    assert rc == 0 and "DESIGN.dark.md" in files and "DESIGN.md" in files and got["tokens.css"].count("{") == 2
+    for brand in ("#2563EB", "#FFEB3B"):  # a brand failing as text on dark (no question asked), and a pale one
+        rc, files, got, out = run("--dark-only", "--brand", brand)
+        css, md = got["tokens.css"], got["DESIGN.md"]
+        assert rc == 0 and files == ["DESIGN.md", "preview.html", "tokens.css"], (brand, rc, files, out)
+        front = md.split("---")[1]
+        assert all(k in front for k in ("\ncolors:", "\ntypography:", "\nrounded:", "\nspacing:", "\ncomponents:", "surface-level-5:")) and 'name: "Design System"\n' in front, brand
+        secs = re.findall(r"^## (.+)$", md, re.M)
+        assert secs == ["Overview", "Colors", "Typography", "Layout", "Elevation & Depth", "Shapes", "Icons", "Components", "Do's and Don'ts"], secs
+        assert "DESIGN.dark" not in md and "DESIGN.md" not in md and "light mode" not in md.split("## Typography")[0].replace("no light mode", ""), brand
+        assert css.count("{") == 1 and "[data-theme" not in css and "  color-scheme: dark;" in css and "color-scheme: light" not in css, brand
+        assert "--elevation-level-5: none;" in css and "--color-surface: #" in css and "level-5" in md and "only theme" in md, brand
+        assert ("Note: brand #2563EB" in out) == (brand == "#2563EB"), (brand, out)
+    assert "--color-surface: %s;" % dark_surfaces(parser().parse_args([]))[0].lower() in run("--dark-only")[2]["tokens.css"].lower(), "dark surface in :root"
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert main(["--dark-only", "--brand", "#2563EB", "--dark-brand", "keep", "--out", "-"]) != 2, "--dark-brand keep still honored"
     print("selftest ok")
 
 
@@ -1124,6 +1176,8 @@ def parser():
     p.add_argument("--density", default="default", choices=DENSITIES, help="control and font sizes")
     p.add_argument("--icons", default="outlined, Material Symbols", help='"<style>, <library>"')
     p.add_argument("--dark", action="store_true", help="also generate the dark mode: DESIGN.dark.md and a tokens.css with a dark block")
+    p.add_argument("--dark-only", action="store_true", help="dark mode only (implies --dark): no light theme; DESIGN.md holds the dark values and tokens.css has them in :root, no DESIGN.dark.md; "
+                        "a brand color failing as text on the dark background is adjusted with a message instead of a question")
     p.add_argument("--dark-tint", default="slightly-tinted", choices=("slightly-tinted", "neutral"), help="dark surfaces: weak tint of the theme color, or pure gray")
     p.add_argument("--dark-brand", choices=("accept", "keep"), help="brand color failing in dark mode: accept the proposed palette step everywhere, or keep your color as the solid fill "
                         "(the proposed step serves the brand elements without a fill; if no content color passes on your color, it is kept everywhere and the failing pairs are reported)")
@@ -1154,20 +1208,27 @@ def main(argv=None):
             print(e)
             return 2
         dark = dinfo = None
-        if a.dark:
+        if a.dark or a.dark_only:
             try:
                 dark, dinfo = derive_dark(a, colors, info)
             except ValueError as e:
                 print(e)
                 return 2
-            add_dark_roles(colors)
+            if not a.dark_only:
+                add_dark_roles(colors)
         comps = components()
-        rep, bad = report(colors, comps)
-        text = design_md(a, colors, info, comps, bool(dark))
-        if dark:
+        dout = a.dark_out or (None if out == "-" else re.sub(r"(\.md)?$", ".dark.md", out, count=1))
+        if a.dark_only:  # one theme file, DESIGN.md, holding the dark values: no light report, no .dark file
+            rep, bad = report(dark, dark_components(), dark=True)
+            text = design_md_dark_only(a, dark, info, dinfo)
+            if dinfo["note"]:
+                print("Note: " + dinfo["note"])
+        else:
+            rep, bad = report(colors, comps)
+            text = design_md(a, colors, info, comps, bool(dark))
+        if dark and not a.dark_only:
             drep, dbad = report(dark, dark_components(), dark=True)
             rep, bad = rep + "\n\n" + drep, bad + dbad
-            dout = a.dark_out or (None if out == "-" else re.sub(r"(\.md)?$", ".dark.md", out, count=1))
             if dout:
                 with open(dout, "w", encoding="utf-8") as f:
                     f.write(design_md_dark(a, dark, info, dinfo))
@@ -1178,7 +1239,7 @@ def main(argv=None):
         css = a.css or (None if out == "-" else os.path.join(os.path.dirname(out), "tokens.css"))
         if css:
             with open(css, "w", encoding="utf-8") as f:
-                f.write(tokens_css(a, colors, dark))
+                f.write(tokens_css(a, dark, dark_only=True) if a.dark_only else tokens_css(a, colors, dark))
             print("Wrote " + css)
             pv = os.path.join(os.path.dirname(css), "preview.html")  # the demo page reads tokens.css next to it
             shutil.copyfile(PREVIEW, pv)
@@ -1187,7 +1248,7 @@ def main(argv=None):
                 fd = os.path.join(os.path.dirname(css), "fonts", provided_font(a.font)[1].split("/")[0])
                 shutil.copytree(os.path.join(FONTS_DIR, os.path.basename(fd)), fd, dirs_exist_ok=True)
                 print("Wrote " + fd)
-        for w in color_warnings(a, colors, info) + (brand_notes(a, dark, dinfo["fill"], True) if dark else []):
+        for w in (not a.dark_only) * color_warnings(a, colors, info) + (brand_notes(a, dark, dinfo["fill"], True) if dark else []):
             print(w)
     if out == "-":
         print(text)
