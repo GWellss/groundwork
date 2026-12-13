@@ -57,12 +57,13 @@ The font family variable holds a fallback stack: the font entered by the user fi
 
 ## Dark mode
 
-Applies only when the theme has the dark option (see "Dark mode" in `docs/conventions.md`, which takes precedence).
+Applies only when the theme has a dark mode (see "Dark mode" in `docs/conventions.md`, which takes precedence).
 
-- `tokens.css` then holds two blocks: `:root` with `color-scheme: light`, then `[data-theme="dark"]` with `color-scheme: dark`, where every elevation variable is `none`. Same variable names in both blocks; only the values differ.
+- Dark only: `tokens.css` holds a single `:root` block with the dark values and `color-scheme: dark`, and no `data-theme` attribute is involved; the rest of this section (two blocks, activation, `--color-surface-level-n` defined in both) applies to a theme with both modes. Component code is unchanged.
+- With both modes, `tokens.css` holds two blocks: `:root` with `color-scheme: light`, then `[data-theme="dark"]` with `color-scheme: dark`, where every elevation variable is `none`. Same variable names in both blocks; only the values differ.
 - The kit does not switch modes. The application sets `data-theme="dark"` (system preference, user setting, or anything else), on the root element or on an ancestor to scope it. Without the attribute, the light values apply.
 - Component code is the same in both modes: it reads the same variables and never tests the mode.
-- A component whose fill is `{colors.surface}` at `level-n` reads `--color-surface-level-n` instead (`level-0` keeps `--color-surface`). When the theme has the dark option, `tokens.css` defines `--color-surface-level-1` to `--color-surface-level-5` in `:root` too, equal to `--color-surface`, so the code needs no condition. Without the dark option these variables do not exist: a theme without it uses `--color-surface` only.
+- A component whose fill is `{colors.surface}` at `level-n` reads `--color-surface-level-n` instead (`level-0` keeps `--color-surface`). When the theme has both modes, `tokens.css` defines `--color-surface-level-1` to `--color-surface-level-5` in `:root` too, equal to `--color-surface`, so the code needs no condition. With a light-only theme these variables do not exist and the code uses `--color-surface` only; with a dark-only theme they hold the dark surface levels in `:root`.
 - No shadow in dark mode: depth comes from the surface step and the border, so keep the border of floating surfaces and overlay panels.
 
 ## Component API

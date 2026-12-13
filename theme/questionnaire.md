@@ -4,7 +4,7 @@ This file is for an AI agent. Follow it to produce a valid DESIGN.md theme from 
 
 ## Step 0: identify your level
 
-Before asking anything, find out which tools you have. Pick the highest level that applies. The level decides how you derive colors and how you validate the result; the questions stay the same, except the color questions and the dark mode questions at Level 3.
+Before asking anything, find out which tools you have. Pick the highest level that applies. The level decides how you derive colors and how you validate the result; the questions stay the same, except the color questions and the theme questions at Level 3.
 
 | Level | Name | You can | Derivation | Validation |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ Before asking anything, find out which tools you have. Pick the highest level th
 ### Level 1: terminal
 
 - You do: ask the questions, run `python3 theme/theme.py` with one option per answer (for example `python3 theme/theme.py --name Acme --brand "#7C3AED" --corners pill --out DESIGN.md`; run it with `--help` to list the options), read the contrast report, run the lint, and fix what they report. The script also writes `tokens.css` next to DESIGN.md; `--css <path>` chooses another path.- You delegate: the color math and the contrast checks, to the script. Do not compute colors by hand.
-- Dark mode: only if the user answered yes to `dark`, add `--dark`, `--dark-tint slightly-tinted|neutral` (answer to `dark-tint`), and `--dark-out <path>` to choose the path of `DESIGN.dark.md`. Follow "Dark mode" below for `--dark-brand`.
+- Theme (answer to `theme`): light only, no option; both, `--dark`; dark only, `--dark-only`. If the answer includes a dark theme (both or dark only), also add `--dark-tint slightly-tinted|neutral` (answer to `dark-tint`); with `--dark`, add `--dark-out <path>` to choose the path of `DESIGN.dark.md`. Follow "Dark mode" below for `--dark-brand`.
 - Script exit codes: `0` all pairs pass; `1` at least one pair fails; `2` a color is unusable and the script proposes an alternative (follow "When a color cannot reach AA"; in dark mode, follow "Dark mode").
 - Done when: exit code `0`, and the lint reports 0 errors and 0 `contrast-ratio` warnings (see the Output procedure).
 
@@ -23,7 +23,7 @@ Before asking anything, find out which tools you have. Pick the highest level th
 
 - You do: ask the questions, paste the content of `theme/theme.py` into the sandbox, call its `main([...])` function with the same options as Level 1, read the contrast report, and give the resulting DESIGN.md and `tokens.css` to the user.
 - You delegate: the color math and the contrast checks, to the script. The lint CLI is not available, so the script report is the validation.
-- Same exit codes and same dark mode options as Level 1 (`DESIGN.dark.md` is given to the user as a second file).
+- Same exit codes and same theme and dark mode options as Level 1 (with `--dark`, `DESIGN.dark.md` is given to the user as a second file).
 - Done when: exit code `0` and the report shows every pair passing. Tell the user that the lint was not run, and that they can run it later with a terminal.
 
 ### Level 3: no tools
@@ -31,7 +31,7 @@ Before asking anything, find out which tools you have. Pick the highest level th
 - Never compute a color, a contrast ratio, or a scale yourself, even approximately. Every color value comes from `theme/palettes.md`.
 - You do: ask the questions. Replace the `brand` question with "Choose the range closest to your brand color" among the 14 ranges of `theme/palettes.md`. For the `status` question, the defaults are the ranges `red` (danger), `green` (success) and `amber` (warning); the user keeps them or, for each color to change, chooses the closest range among the 14. The hex codes of the Questions table are the Level 1 and 2 values: at this level, show the user the color names (red, green, amber) and say that the exact shades come from the precomputed ranges, close to those hex codes. If the user gives a hex code, propose the closest range and say that the match is approximate. For the `neutral` question, map the answer to a range of `theme/palettes.md`: neutral → `gray`, warm → `warm-gray`, cool → `cool-gray`. Do not offer the "tinted with the brand color" option at this level, because no precomputed range exists for it: propose only the other three, and if the user wants a tinted gray, say that it requires Level 1 or Level 2. Take density, corners, and typography from the default tables below. Copy the precomputed steps (`default`, `hover`, `pressed`, and the other steps of the range) into the DESIGN.md. The brand fill of `docs/conventions.md` ("Brand fill") does not apply at this level, because the precomputed ranges do not hold the exact brand color: `primary-fill`, `primary-fill-hover` and `primary-fill-pressed` copy the `default`, `hover` and `pressed` rows, `on-primary` is white, and `primary-fill-border`, `primary-fill-border-hover` and `primary-fill-border-pressed` are `{colors.primary-fill}`, `{colors.primary-fill-hover}` and `{colors.primary-fill-pressed}`. Tell the user that buttons use the precomputed shade, and that the exact brand color is used as is only at Levels 1 and 2. For the neutral-derived colors, use the range chosen for `neutral` (`gray`, `warm-gray`, or `cool-gray`): `on-surface` is the `on-container` row of that range (step `700`, searched against steps `50`, `100`, `200`, which are `surface`, `neutral-subtle-hover`, and `neutral-subtle-pressed`); `neutral-subtle-hover` is step `100`, `neutral-subtle-pressed` is step `200`, `inverse-surface` is step `900`, and `on-inverse-surface` is white. Name the copied scale `neutral` in the DESIGN.md. If a value needed here is missing from `theme/palettes.md`, say so to the user instead of computing it.
 - Elevation: copy the default table of "Elevation" below; it needs no computation.
-- Dark mode: ask `dark` only. If the answer is yes, do not ask `dark-tint` and do not write `DESIGN.dark.md`: no dark surface or dark step can be copied without a script. Tell the user that the full dark theme requires Level 1 or Level 2, and use the dark mode blocks of `theme/palettes.md` to tell the user which accent colors will suit a dark mode. Each color range has the blocks "Dark mode (slightly-tinted)" and "Dark mode (neutral)"; the gray ranges (`gray`, `cool-gray`, `warm-gray`) have a single block "Dark mode". They give the contrasts on `surface-level-5` (rows `default`, `hover`, `pressed`, `on-default`, `on-container`, plus `outline` and `on-surface-muted` for the grays), not the values of the surfaces of each level. Copy from them, never compute, and if a value is missing there, say so. Give the activation point of "Dark mode" below.
+- Theme: ask `theme` only, never `dark-tint`. If the answer is light only, nothing else changes. If the answer includes a dark theme (both or dark only), do not write `DESIGN.dark.md` and do not write a dark `DESIGN.md`: no dark surface or dark step can be copied without a script. Tell the user that the dark theme requires Level 1 or Level 2, deliver the light `DESIGN.md` (after asking whether they want it, in the dark only case), and use the dark mode blocks of `theme/palettes.md` to tell the user which accent colors will suit a dark mode. Each color range has the blocks "Dark mode (slightly-tinted)" and "Dark mode (neutral)"; the gray ranges (`gray`, `cool-gray`, `warm-gray`) have a single block "Dark mode". They give the contrasts on `surface-level-5` (rows `default`, `hover`, `pressed`, `on-default`, `on-container`, plus `outline` and `on-surface-muted` for the grays), not the values of the surfaces of each level. Copy from them, never compute, and if a value is missing there, say so. Give the activation point of "Dark mode" below.
 - `tokens.css`: no script writes it at this level. If code is to be generated, write it by copying the values of the DESIGN.md under the variable names of `docs/implementation.md`, semantic colors resolved to the hex of their step, and the font family followed by the fallback stack of "Typography" below. Copy only; never compute.
 - You delegate: the final check, to the user, with an online contrast checker such as WebAIM Contrast Checker (https://webaim.org/resources/contrastchecker/). List the key pairs to check, each with its two hex values: every `components` entry that pairs a background with a text color (including the `chip-*`, `link-*`, `badge-*`, `avatar-default`, `progress-*`, `text-field*`, `search-field-clear*`, `checkbox*`, `radio-selected*`, `switch-on*`, `slider*`, `tab*`, `accordion*`, `menu-*`, `popover`, `dialog`, `alert-*`, `toast*`, `card*` entries and `tooltip-plain`), and at least the `primary` on `surface` pair. Neutral-derived values (`on-surface`, `on-surface-muted`, `neutral-subtle-hover`, `neutral-subtle-pressed`, `inverse-surface`) come from the range chosen for `neutral`, as described in "Semantic color tokens".
 - Done when: the DESIGN.md is delivered, the list of pairs to check is given, and you have said that the contrast was copied from precomputed values and not verified in this conversation.
@@ -45,13 +45,14 @@ Use the template below. Rules:
 - Put `← that's me` on the line of your own level, and on that line only.
 - Never announce your level as jargon: no "Level 1 path", no bare number, no word "lint". The three descriptions in the template are the only way the levels are named to the user.
 - Language: this kit is written in English, but write the message in the language of the user, as a faithful translation with the same structure and the same meaning. Never force English on the user.
-- Do not write the question count in the message from memory. Count the questions you will really ask from the `## Questions` section, for your level, minus those the user has already answered or that can be deduced. `<N>` is that count. `<N + dark>` is `<N>` plus the dark mode questions: `dark`, and `dark-tint` (not asked at Level 3). Level 3 differs from the other levels, because it replaces the color questions and does not ask `dark-tint`.
+- Do not write the question count in the message from memory. Count the questions you will really ask from the `## Questions` section, for your level, minus those the user has already answered or that can be deduced. `<N>` is that count, `theme` included but not `dark-tint`. `<N + 1>` adds `dark-tint`, which is asked only if the user chooses a dark theme (not asked at Level 3: there the message gives `<N>` only, without the range). The message is read before the user answers `theme`, so it gives the range. Level 3 differs from the other levels, because it replaces the color questions and does not ask `dark-tint`.
 
 Template:
 
 ```
 Welcome to Groundwork! I'll help you create the theme of your design system:
-colors, corners, density, font, icons, and an optional dark mode.
+colors, corners, density, font and icons. The first question is about the
+theme: light, dark, or both.
 
 How I'll work depends on what I can do on this computer:
 
@@ -67,28 +68,30 @@ How I'll work depends on what I can do on this computer:
      I copy colors computed in advance by the kit. You'll need to check
      the readability yourself; I'll tell you how.
 
-Next: up to <N> short questions (<N + dark> with dark mode). Each one has a
-default: reply "ok" to accept it, or "use defaults for the rest" at any
+Next: <N> short questions (<N + 1> if you choose a dark theme). Each one has
+a default: reply "ok" to accept it, or "use defaults for the rest" at any
 time to skip ahead.
 
-Question 1 of <N>: what is the name of your design system?
+Question 1 of <N>: which theme do you want for your interface: light only,
+dark only, or both? (default: light only)
 ```
 
 The template shows the Level 1 version. At other levels, move `← that's me` to your own line.
 
 ## Principle
 
-- Ask one question at a time, in the order of the list below.
+- Ask one question at a time, in the order of the list below. `theme` is always the first one.
 - Every question comes with a default value. Show it, and let the user accept it with a single word ("ok", "default").
 - Skip a question when the user already answered it, or when the answer can be deduced (for example a brand color given in the first message).
 - If the user says "use defaults for the rest", stop asking and apply the remaining defaults.
-- Never ask about anything that the derivation rules below settle. Ask 8 questions at most, or 10 with a dark mode at Levels 1 and 2 (`dark-tint` is asked only after a yes to `dark`), or 9 with a dark mode at Level 3 (`dark-tint` is not asked there). If the user answers `status` by changing some colors, ask only about the colors to change: this follow-up belongs to the `status` question and does not count as another one. These are maximums: the number announced to the user is counted as described in "Welcome message".
+- Never ask about anything that the derivation rules below settle. Ask 9 questions at most at every level, or 10 at Levels 1 and 2 if the user chooses a dark theme (`dark-tint` is asked only if `theme` is dark only or both; it is never asked at Level 3). If the user answers `status` by changing some colors, ask only about the colors to change: this follow-up belongs to the `status` question and does not count as another one. These are maximums: the number announced to the user is counted as described in "Welcome message".
 - Do not mention token names to the user. Speak in design terms (color, corners, density).
 
 ## Questions
 
 | Id | Question to ask |
 |---|---|
+| `theme` | Which theme do you want for your interface: light only, dark only, or both? (default: light only) |
 | `name` | What is the name of your design system? (default: the product name if known, otherwise "Design System") |
 | `brand` | What is your main brand color? Give a hex code or a color name. (default: `#2563EB`, a blue) |
 | `status` | The kit uses a red (`#DC2626`) for destructive actions and errors such as delete, a green (`#15803D`) for success such as a completed or paid status, and an amber-orange (`#B45309`) for warnings such as a status that needs attention soon. Keep these three, or change some? (default: keep all three) |
@@ -97,11 +100,11 @@ The template shows the Level 1 version. At other levels, move `← that's me` to
 | `corners` | How rounded should corners be: sharp, soft, rounded, or pill? (default: soft) |
 | `density` | How dense should controls be: compact, default, or comfortable? (default: default) |
 | `icons` | Which icon style and library? For example outlined, filled, or rounded, from Material Symbols or Lucide. (default: outlined, Material Symbols) |
-| `dark` | Do you also want a dark mode? (default: no) |
-| `dark-tint` | Only if `dark` is yes: should dark backgrounds be slightly tinted with your theme color, or neutral gray? (default: slightly tinted) |
+| `dark-tint` | Only if `theme` is dark only or both: should dark backgrounds be slightly tinted with your theme color, or neutral gray? (default: slightly tinted) |
 
 | Id | Default | Feeds |
 |---|---|---|
+| `theme` | light only | which theme files exist: light only, one `DESIGN.md` (light values); dark only, one `DESIGN.md` (dark values, `--dark-only`); both, `DESIGN.md` (light), `DESIGN.dark.md` and the dark block of `tokens.css` (`--dark`) |
 | `name` | product name, else "Design System" | DESIGN.md `name`, Overview section |
 | `brand` | `#2563EB` | primary scale and every `primary-*` and `on-primary*` color (the brand color as entered is `primary-fill`); `focus-ring` |
 | `status` | keep all three: `danger` `#DC2626`, `success` `#15803D`, `warning` `#B45309` | three roles, kept distinct (the script options are `--danger`, `--success`, `--warning`):<br>`danger`: danger scale; `danger`, `on-danger`, `danger-hover`, `danger-pressed`<br>`success`: success scale; `success`, `on-success`<br>`warning`: warning scale; `warning`, `on-warning` |
@@ -110,8 +113,7 @@ The template shows the Level 1 version. At other levels, move `← that's me` to
 | `corners` | soft | `rounded.control`, `rounded.overlay` (`rounded.avatar` is constant, see "Rounded") |
 | `density` | default | `spacing` sizes (control, icon, gaps, paddings, `tooltip-max-width`, `dialog-max-width`), `fontSize` of the typography tokens |
 | `icons` | outlined, Material Symbols | `## Icons` section (no token) |
-| `dark` | no | `DESIGN.dark.md` and the dark block of `tokens.css` (only if yes) |
-| `dark-tint` | slightly tinted | the dark surfaces (`surface` and `surface-level-1` to `surface-level-5`) |
+| `dark-tint` | slightly tinted | (only with a dark theme) the dark surfaces (`surface` and `surface-level-1` to `surface-level-5`) |
 
 ## Derivation rules
 
@@ -343,19 +345,21 @@ Write a `## Icons` section stating the icon style and the icon library from the 
 
 ### Dark mode
 
-Applies only if the user answered yes to `dark`; otherwise nothing changes and no dark file exists. The rules are in the "Dark mode" section of `docs/conventions.md`, which takes precedence; this section only tells you how to run the option.
+Applies only if the user answered `both` or `dark only` to `theme`; with `light only`, nothing changes and no dark file exists. The rules are in the "Dark mode" section of `docs/conventions.md`, which takes precedence; this section only tells you how to run the option.
 
 - Surfaces: `slightly-tinted` (default) gives dark backgrounds with a weak, constant tint of the theme color; `neutral` gives pure gray. Do not describe the levels in numbers to the user: say "backgrounds get a little lighter at each elevation level".
-- Brand color: never change it without the user's agreement. A proposal is a normal, expected case, not an error: the trial showed that no usual brand color, not even the common blues, passes as is in dark mode as a text color, because it is too dark for a dark background. Say so to the user, so that the proposal does not read as a failure of their choice. If the script reports that the brand color does not pass in dark mode (exit code `2`, with a proposed palette step), show the proposal to the user in plain words, with both hex codes, and offer two choices, worded with what the script says keeping gives:
+- Dark only (`--dark-only`): the brand color entered is the one the user sees on a dark background. Do not ask the `--dark-brand` question by default: the script adjusts the brand color automatically, only if the contrast requires it, and prints a `Note:` line, which you relay in plain words with both hex codes. The `--dark-brand accept|keep` option stays available if the user asks for it.
+- Both (`--dark`), brand color: never change it without the user's agreement. A proposal is a normal, expected case, not an error: the trial showed that no usual brand color, not even the common blues, passes as is in dark mode as a text color, because it is too dark for a dark background. Say so to the user, so that the proposal does not read as a failure of their choice. If the script reports that the brand color does not pass in dark mode (exit code `2`, with a proposed palette step), show the proposal to the user in plain words, with both hex codes, and offer two choices, worded with what the script says keeping gives:
   - accept the proposed shade everywhere (`--dark-brand accept`): buttons, checkboxes, links and every other brand element use it in dark mode;
   - keep their color (`--dark-brand keep`): when the script says it can, their exact color stays the fill of buttons, checkboxes, radio buttons, switches and badges, and the proposed shade is used only for links, text buttons, sliders and the other brand elements without a fill. For example (illustrative values): "In dark mode your black #2B2B2E stays the color of your buttons, with light text; links use the lighter gray #9E9EA1 so they stay readable on the dark background." A brand color that is readable on every dark background (a pale yellow, for example) needs no question: it is kept everywhere. When the script says no text color reads on their color (a mid-tone such as the default blue), say that keeping it makes some elements hard to read, and relay the failing pairs the script then reports, never hide them.
   Wait for the answer before running again.
-- Activation: the kit does not switch between light and dark. Tell the user that the dark mode applies under the attribute `data-theme="dark"`, which their application sets (and removes) itself. Without the attribute, the light values apply.
-- Files: `DESIGN.md` stays the light theme; `DESIGN.dark.md` holds the dark values, with the same role names. `tokens.css` gets a second block under `[data-theme="dark"]`.
+- Activation (both only): the kit does not switch between light and dark. Tell the user that the dark mode applies under the attribute `data-theme="dark"`, which their application sets (and removes) itself. Without the attribute, the light values apply. With dark only, there is nothing to activate: the dark values are in `:root`, with no `data-theme` attribute.
+- Files, both: `DESIGN.md` stays the light theme; `DESIGN.dark.md` holds the dark values, with the same role names. `tokens.css` gets a second block under `[data-theme="dark"]`.
+- Files, one theme only (light only or dark only): a single complete `DESIGN.md`, in the same format, with only the values differing (dark values for dark only). No `DESIGN.dark.md`; `tokens.css` has a single `:root` block.
 
 ## Output procedure
 
-1. Identify your level (Step 0), send the welcome message with the first question, then ask the remaining questions (skip those already answered).
+1. Identify your level (Step 0), send the welcome message with the first question (`theme`), then ask the remaining questions (skip those already answered).
 2. Derive everything. Levels 1 and 2: the script applies the rules above; use its output instead of computing by hand. Level 3: copy from `theme/palettes.md`. If a brand, danger, success or warning color triggers the case in "When a color cannot reach AA" (script exit code `2` at Levels 1 and 2), stop and handle it before writing.
 3. Write DESIGN.md at the path given by the task. At Levels 1 and 2, check that the file produced by the script has the sections below and add any that is missing. If none is given, write `DESIGN.md` in the working directory. The YAML front matter holds `name`, `colors`, `typography`, `rounded`, `spacing`, and `components`. Below it, write the sections in this exact order:
 
@@ -373,7 +377,7 @@ Applies only if the user answered yes to `dark`; otherwise nothing changes and n
 The `## Icons` section may sit anywhere; place it right after Shapes.
 
 4. Validate, by level:
-   - Level 1: read the script contrast report, then run `npx @google/design.md@0.4.0 lint <path to DESIGN.md>` (and on `DESIGN.dark.md` if there is a dark mode: each file is linted separately).
+   - Level 1: read the script contrast report, then run `npx @google/design.md@0.4.0 lint <path to DESIGN.md>` (and on `DESIGN.dark.md` if it exists, that is with `both`: each file is linted separately).
    - Level 2: read the script contrast report. The lint is not available.
    - Level 3: give the user the list of pairs to check with an online contrast checker (see Level 3).
 5. Fix every error and every failed pair, then validate again. Repeat until the criterion is met: Level 1, 0 lint errors and 0 `contrast-ratio` warnings; Level 2, script exit code `0`; Level 3, no iteration possible, deliver and state that the check is left to the user. `orphaned-tokens` warnings on unused palette steps are tolerated; any other warning must be fixed. Fixes follow the contrast rule of `docs/conventions.md`. After 5 runs without success, stop and give the user the remaining findings as they are.
@@ -400,7 +404,8 @@ Summary template:
 | Alert | tonal fill (50-200) with dark content, by severity; information uses the brand tonal fill |
 | Card | outlined or elevated, on the surface; clickable cards gray on hover |
 | Elevation | six levels generated by default, editable afterwards |
-| Dark mode | only if asked: tinted or neutral dark backgrounds, brand color kept or adjusted, activated by `data-theme="dark"` |
+| Theme | light only, dark only, or both |
+| Dark mode | only with a dark theme: tinted or neutral dark backgrounds, brand color kept or adjusted; with both, activated by `data-theme="dark"`; with dark only, the dark values are the default |
 
 Add one line on the validation: Level 1, the lint passed (0 errors, 0 contrast warnings); Level 2, the script report passed and the lint was not run; Level 3, the contrast was not verified and the pairs to check are listed.
 

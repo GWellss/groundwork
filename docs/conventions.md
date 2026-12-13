@@ -163,17 +163,19 @@ If such exceptions multiply, stop adding rules. Check every content color agains
 
 ## Dark mode
 
-The dark mode is an option of the questionnaire, never a default. The light mode stays the reference: every rule of this file that does not mention the dark mode is a light mode rule. A theme without the option has one theme file and no dark rule applies.
+The theme is the first question of the questionnaire: light only (the default), dark only, or both. The dark mode is never a default. Every rule of this file that does not mention the dark mode is a light mode rule. A light-only theme has one theme file and no dark rule applies.
+
+A theme with a single mode, light or dark, has one complete DESIGN.md, in the format of the spec; only the values differ. For a dark-only theme, the rules of this section on the dark values apply to that DESIGN.md. The rest of this section (the two files, the light mode as the reference, the activation attribute) concerns the theme with both modes.
 
 ### Activation
 
-- The kit does not switch modes. It provides two sets of values and one documented activation point: the dark mode applies under the attribute `data-theme="dark"`.
+- With both modes, the kit does not switch modes. It provides two sets of values and one documented activation point: the dark mode applies under the attribute `data-theme="dark"`. With dark only, there is no activation: the dark values are in `:root` and no `data-theme` attribute exists.
 - The consuming application decides when to set the attribute (system preference, user setting, or anything else) and on which element (the root element for the whole page, or any ancestor to scope it). Without the attribute, the light values apply.
 - Component code does not change between modes: it reads the same variables, and only their values differ (see `docs/implementation.md`).
 
 ### Two theme files
 
-- The light theme is the existing DESIGN.md. The dark theme is a second file in the DESIGN.md format, specific to the project, named `DESIGN.dark.md`.
+- With both modes, the light theme is the DESIGN.md and stays the reference. The dark theme is a second file in the DESIGN.md format, specific to the project, named `DESIGN.dark.md`. `DESIGN.dark.md` exists only with both modes.
 - Both files use the same role names, with different values. A role exists in both, or in neither.
 - Each file is validated separately by the lint, with the criterion of "Lint and contrast". The dark file declares its own `components` entries, because the lint checks only these entries.
 - The dark file carries what depends on the mode: `colors`, the `components` pairs, and `## Elevation & Depth`. Spacing, rounded and `## Icons` stay in the light file; their absence from the dark file only raises plain infos, which are tolerated. The dark file repeats the `typography` block: without it the lint emits a `missing-typography` warning, against the criterion of 0 warning. The dark file must remain valid on its own, so it may only reference tokens it defines.

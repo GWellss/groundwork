@@ -21,7 +21,7 @@ This kit complements [Google's DESIGN.md](https://github.com/google-labs-code/de
 - W3C DTCG 2025.10 JSON is only an optional export format.
 - Icon style is recorded in a free `## Icons` section of DESIGN.md, not as a token.
 - The kit does not use the `css-vars` export (it does not cover `typography`): the theme script generates `tokens.css` itself, with fixed variable names (see `docs/implementation.md`).
-- Optional dark mode: a second theme file, `DESIGN.dark.md`, and a `[data-theme="dark"]` block in `tokens.css`; the application decides when to apply it (see "Dark mode" in `docs/conventions.md`).
+- Theme choice: light only (default), dark only, or both. One theme means one complete `DESIGN.md`. With both, the dark values are in a second file, `DESIGN.dark.md`, and in a `[data-theme="dark"]` block of `tokens.css`; the application decides when to apply them (see "Dark mode" in `docs/conventions.md`).
 - Theme validation: 0 errors and 0 `contrast-ratio` warnings; `orphaned-tokens` warnings on unused palette steps are tolerated.
 
 ## Requirements
@@ -42,11 +42,11 @@ Then write the component code from the specs in components/ and docs/implementat
 
 The agent then:
 
-1. Introduces itself and tells you what it can do on your machine, then asks you a few questions (name, brand color, corners, density, font, icons, optional dark mode), each with a default you can accept.
+1. Introduces itself and tells you what it can do on your machine, then asks you a few questions (theme: light, dark or both; then name, brand color, corners, density, font, icons), each with a default you can accept.
 2. Generates the theme and checks the color contrast.
 3. Writes the component code in your stack, reading every value from `tokens.css`.
 
-You get a `DESIGN.md` theme, a `tokens.css` file, a `preview.html` page to look at the theme (see "Preview page" below), `DESIGN.dark.md` if you asked for dark mode, and the component code. The steps are detailed in "How an agent uses the kit" below.
+You get a `DESIGN.md` theme, a `tokens.css` file, a `preview.html` page to look at the theme (see "Preview page" below), `DESIGN.dark.md` if you asked for both themes, and the component code. The steps are detailed in "How an agent uses the kit" below.
 
 What the agent can do depends on its tools. With a terminal it runs the theme script and the lint; with code execution only, it runs the script without the lint; with no tools, it copies precomputed colors from [theme/palettes.md](theme/palettes.md) and you check the contrast yourself. See the three levels in [theme/questionnaire.md](theme/questionnaire.md).
 
@@ -67,7 +67,7 @@ mkdir -p my-theme
 python3 theme/theme.py --name Acme --brand "#7C3AED" --corners rounded --dark --dark-brand accept --out my-theme/DESIGN.md
 ```
 
-The script does not create the output folder, hence the `mkdir`. It prints the contrast report, and writes `my-theme/DESIGN.md`, `my-theme/tokens.css`, `my-theme/preview.html` and, because of `--dark`, `my-theme/DESIGN.dark.md`. `--dark-brand accept` accepts the nearest palette step if your brand color is too dark for a dark background (usual brand colors are); use `keep` to refuse it and have the failing pairs reported. Writing the component code is up to you, from the specs in `components/`.
+The script does not create the output folder, hence the `mkdir`. It prints the contrast report, and writes `my-theme/DESIGN.md`, `my-theme/tokens.css`, `my-theme/preview.html` and, because of `--dark` (both themes), `my-theme/DESIGN.dark.md`. Without `--dark` you get the light theme only; `--dark-only` gives a single `DESIGN.md` with the dark values. `--dark-brand accept` accepts the nearest palette step if your brand color is too dark for a dark background (usual brand colors are); use `keep` to refuse it and have the failing pairs reported. Writing the component code is up to you, from the specs in `components/`.
 
 ### Preview page
 
@@ -118,7 +118,7 @@ Other files at the root: [LICENSE](LICENSE), [CREDITS.md](CREDITS.md), [CONTRIBU
 |---|---|
 | 24 component specs | Other technologies than the web |
 | Questionnaire and theme script (DESIGN.md, `tokens.css`, `preview.html`) | Target technologies asked in the questionnaire |
-| Optional dark mode | Multi-format output (iOS, Android) |
+| Light, dark or both themes | Multi-format output (iOS, Android) |
 | Example themes, CI | A web interface to set the theme |
 
 ## Scope

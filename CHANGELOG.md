@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Allo, an optional bundled font (SIL OFL 1.1, in `theme/fonts/allo/`). `--font Allo` (case-insensitive) writes an `@font-face` at the top of `tokens.css` and copies `fonts/allo/` next to it. The default font stays `system-ui`. The font license is documented in the README and `CREDITS.md`.
 
 - A welcome message in `theme/questionnaire.md` (Step 0, "Welcome message"). The agent opens with it, in the user's language: it presents the three levels in plain words, marks which one applies, and announces the number of questions, then asks question 1 in the same message. It no longer announces its level as jargon. The question limit in "Principle" now gives the maximum per level instead of a single figure that was wrong at Level 3.
+- `--dark-only`, a dark theme alone: one complete `DESIGN.md` with the dark values, and a `tokens.css` with a single dark `:root` block (`color-scheme: dark`), with no `DESIGN.dark.md` and no `data-theme` attribute. The brand color is anchored on the dark background, and adjusted, with a note, only if the contrast requires it.
 
 ### Fixed
 
@@ -26,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `--dark-brand keep` now keeps the brand color as the fill in dark mode, with the proposed step for the brand elements without a fill, instead of keeping a color that fails; `accept` is unchanged. The exit-2 message says what keeping gives. The script prints `Note:` lines on the brand color (another shade for links, filled and tonal buttons that look alike, the border of the selected controls), which the questionnaire asks the agent to relay.
 - The specs of the button, checkbox, radio button, switch and badge, the conventions, the questionnaire, the implementation guide and the preview page use the new tokens. `examples/` are regenerated.
 - The questionnaire asks one `status` question instead of three (`danger`, `success`, `warning`): the user keeps the three default status colors or changes some of them, and is asked only about the colors to change. The three roles stay distinct in the derivation and in the script options. The maximum number of questions is now 8 (10 with a dark mode at Levels 1 and 2, 9 at Level 3), and the Level 3 instructions use the `red`, `green` and `amber` ranges by default.
+- The questionnaire still opens with the welcome message, then asks the theme as question 1 (light only by default, dark only, or both). It replaces the former `dark` question. The maximum is now 9 questions, 10 at Levels 1 and 2 when the user picks a dark theme (the dark tint question). At Level 3 a dark theme cannot be delivered, and the agent says so.
 
 ### Notes
 
